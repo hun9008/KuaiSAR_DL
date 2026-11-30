@@ -22,10 +22,10 @@ KuaiSAR(Sun et al., CIKM 2023, arXiv 2306.07705)의 공식 배포본 v2(Zenodo `
 
 | 파일 | 행 수 | 내용 | 사용 |
 |---|---:|---|---|
-| `rec_inter.csv` | 14,605,716 | 추천 노출 로그. 노출 1건 = 1행 | 예측 행, 라벨, 이력 |
-| `src_inter.csv` | 5,059,169 | 검색 로그. 검색 세션에서 보여준 결과 1개 = 1행 | END 라벨, 이력 |
+| `rec_inter.csv` | 14,605,716 | 추천 노출 로그. 노출 1건 = 1행 | 예측 행, 라벨, 이벤트 테이블 |
+| `src_inter.csv` | 5,059,169 | 검색 로그. 검색 세션에서 보여준 결과 1개 = 1행 | END 라벨, 이벤트 테이블 |
 | `user_features.csv` | 25,877 | 사용자 프로필 | 정적 feature |
-| `item_features.csv` | 6,949,990 | item 카테고리, 종류 등 | 정적 feature, 이력 |
+| `item_features.csv` | 6,949,990 | item 카테고리, 종류 등 | 정적 feature, 이벤트 테이블 |
 | `social_network.csv` | – | 팔로우 관계 | 사용하지 않음 |
 
 - 추천 로그 기간: 2023-05-22 14:50:00 ~ 2023-06-10 09:29:59.
@@ -261,7 +261,7 @@ baseline은 종류마다 3개다. 단일 시점 baseline은 DeepFM, DCNv2와 미
 - `search_events`는 `src_inter`를 옮긴 것이다. 검색 경로와 결과 종류는 정수 코드로, 검색어는 정수 목록으로 바꿨다. `position`은 세션 안에서 원본 파일에 적힌 결과 순서(0부터)이고, `click`은 `click_cnt > 0`이다. 공식 페이지에 따르면 세션의 첫 결과는 자동 재생된 영상이다.
 - `user_offsets`는 각 사용자의 행 범위 `[start, end)`다.
 - 컬럼별 원본과 의미는 [END30_REDEFINITION.md](END30_REDEFINITION.md)의 "이벤트 테이블" 표에 있다.
-- split 파일에는 노출 시각 `event_ts`(ms, `rec_inter.timestamp`)가 들어 있다. feature가 아니라 이력을 자르는 기준이다.
+- split 파일에는 노출 시각 `event_ts`(ms, `rec_inter.timestamp`)가 들어 있다. feature가 아니라 시퀀스를 자르는 기준이다.
 
 ### 5.2 시퀀스 구성 기본값
 

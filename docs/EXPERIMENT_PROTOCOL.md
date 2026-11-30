@@ -33,9 +33,9 @@
 
 허용: user/item ID, user profile categorical 4개, item category/type 4개, event hour/day-of-week.
 
-금지: 현재 interaction의 `duration_ms`, `playing_time`, 모든 target action, 미래 interaction에서 파생한 feature. END label 계산에 쓴 다음 활동 시각과 `src_inter`는 정적 feature로 저장하지 않는다. split 파일의 `event_ts`는 이력 조회 기준 시각이며 feature가 아니다.
+금지: 현재 interaction의 `duration_ms`, `playing_time`, 모든 target action, 미래 interaction에서 파생한 feature. END label 계산에 쓴 다음 활동 시각과 `src_inter`는 정적 feature로 저장하지 않는다. split 파일의 `event_ts`는 이벤트 테이블에서 시퀀스를 자르는 기준 시각이며 feature가 아니다.
 
-Sequence 입력(`end_30m` baseline): `events/` 이력 중 예측 행의 `event_ts`보다 이전 시각 이벤트만 사용한다(추천 `event_ts <`, 검색 `session_ts <`). 길이는 하이퍼파라미터로 둔다.
+Sequence 입력(`end_30m` baseline): 이벤트 테이블(`events/`)에서 예측 행의 `event_ts`보다 이전 시각 이벤트만 사용한다(추천 `event_ts <`, 검색 `session_ts <`). 길이는 하이퍼파라미터로 둔다.
 
 ## LightGCN policy
 

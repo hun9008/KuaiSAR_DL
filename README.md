@@ -30,7 +30,7 @@ KuaiSAR 원본에서는 Share 컬럼명이 `forward`이므로 코드와 설정�
 - **활동 이벤트**: 추천 묶음(`rec_inter`의 `(user_id, timestamp)`, 같은 요청에 함께 노출된 행)과 검색 세션(`src_inter`의 `(user_id, search_session_id)`, 시각은 `search_session_timestamp`의 최솟값).
 - **다음 활동**: 노출이 속한 묶음의 시각보다 **이후 시각**인 같은 사용자의 추천 묶음 또는 검색 세션 중 가장 가까운 것. 같은 묶음의 다른 행은 다음 활동이 아니다.
 - **라벨**: 다음 활동까지 1,800초 초과면 1, 이하면 0. 다음 활동이 없으면 관측 종료 시각(R·S 전체의 마지막 시각)까지 1,800초 초과로 남았을 때 1, 아니면 `NULL`로 두고 학습과 평가에서 제외한다.
-- 같은 묶음의 행은 같은 라벨을 갖는다. `src_inter`는 라벨 계산과 sequence 이력에만 쓰고 정적 입력 feature에는 넣지 않는다.
+- 같은 묶음의 행은 같은 라벨을 갖는다. `src_inter`는 라벨 계산과 sequence 입력(이벤트 테이블)에만 쓰고 정적 입력 feature에는 넣지 않는다.
 - 정의 결정 과정과 데이터 관측 우려사항은 [docs/END30_REDEFINITION.md](docs/END30_REDEFINITION.md)에 정리했다.
 - `end_30m` sequence baseline 작업 방법은 [docs/SEQUENCE_BASELINE_GUIDE.md](docs/SEQUENCE_BASELINE_GUIDE.md)에 정리했다.
 
@@ -92,7 +92,7 @@ data/raw/KuaiSAR_v2/
 
 ```text
 data/processed/
-├── manifest.json                 # split, label 비율, vocab, sampling, END 정의, 이력 스키마
+├── manifest.json                 # split, label 비율, vocab, sampling, END 정의, 이벤트 테이블 스키마
 ├── graphs/                      # train positive edge로만 만든 LightGCN graph (행동 4개)
 │   ├── like.parquet
 │   ├── search.parquet
@@ -104,13 +104,13 @@ data/processed/
 │   └── test.parquet
 ├── sampled_1_10/
 │   └── {task}/train.parquet      # task별 train negative만 최대 1:10
-└── events/                      # 기간 분할 없는 전체 이력 (sequence 입력용)
+└── events/                      # 이벤트 테이블: 기간 분할 없는 전체 기록 (sequence 입력용)
     ├── rec_events.parquet       # 추천 노출 1행 = 1행, (user_id, event_ts) 순
     ├── search_events.parquet    # 검색 결과 1개 = 1행, (user_id, session_ts) 순
     └── user_offsets.parquet     # 사용자별 [start, end) 행 범위
 ```
 
-`event_ts`(ms)는 입력 feature가 아니라 이력 조회 기준 시각이다. sequence를 만들 때는 같은 사용자의 이력 중 `event_ts`보다 **이전 시각**인 이벤트만 사용한다(추천은 `event_ts < 행의 event_ts`, 검색은 `session_ts < 행의 event_ts`). 같은 묶음의 노출은 포함하지 않는다. 컬럼 정의와 인코딩 규칙은 `manifest.json`의 `events` 항목에 있다.
+`event_ts`(ms)는 입력 feature가 아니라 시퀀스를 자르는 기준 시각이다. sequence를 만들 때는 이벤트 테이블에서 같은 사용자의 기록 중 `event_ts`보다 **이전 시각**인 이벤트만 사용한다(추천은 `event_ts < 행의 event_ts`, 검색은 `session_ts < 행의 event_ts`). 같은 묶음의 노출은 포함하지 않는다. 컬럼 정의와 인코딩 규칙은 `manifest.json`의 `events` 항목에 있다.
 
 `valid`와 `test`는 두 regime 모두 원본 분포를 공유한다. 따라서 sampling 효과를 실제 분포에서 공정하게 비교할 수 있다. 같은 seed에서는 hash-rank 기반으로 정확히 같은 표본을 만든다. user/item ID는 hash collision이 없는 contiguous ID로 변환하고, 나머지 categorical feature만 deterministic hash를 사용한다. item ID는 추천 item에 먼저 `1..num_rec_items`를 매기고 검색 결과에만 나온 item을 그 뒤에 붙인다. 정적 feature의 item vocab은 추천 item 수 그대로이고, 이벤트 테이블은 확장된 vocab(`events.vocab_sizes.item_id`)을 쓴다.
 

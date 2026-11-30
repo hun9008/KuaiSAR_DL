@@ -58,9 +58,9 @@
 | `events/rec_events.parquet` | 새로 추가. 추천 노출 1행 = 1행 |
 | `events/search_events.parquet` | 새로 추가. 검색 결과 1개 = 1행 |
 | `events/user_offsets.parquet` | 새로 추가. 사용자별 `[start, end)` 행 범위 |
-| `manifest.json` | version 3. END 정의, 관측 종료 시각, 이력 스키마와 vocab 추가 |
+| `manifest.json` | version 3. END 정의, 관측 종료 시각, 이벤트 테이블 스키마와 vocab 추가 |
 
-`event_ts`는 입력 feature가 아니라 이력을 자르는 기준 시각이다. 학습 로더는 `manifest["features"]` 12개만 입력으로 읽으므로 기존 학습 코드는 그대로 동작한다.
+`event_ts`는 입력 feature가 아니라 시퀀스를 자르는 기준 시각이다. 학습 로더는 `manifest["features"]` 12개만 입력으로 읽으므로 기존 학습 코드는 그대로 동작한다.
 
 ### 이벤트 테이블
 
@@ -103,7 +103,7 @@
 
 - 추천 item에 먼저 `1..4,046,367`을 매기고, 검색 결과에만 나온 item 2,844,339개를 그 뒤에 붙였다. 같은 item은 추천과 검색에서 같은 ID다.
 - 정적 feature의 item vocab(`manifest["vocab_sizes"]["item_id"]`)은 추천 item 수 그대로다. 행동 task 모델의 임베딩 크기는 바뀌지 않는다.
-- 이력용 vocab은 `manifest["events"]["vocab_sizes"]["item_id"]`(6,890,706)를 쓴다.
+- 이벤트 테이블용 vocab은 `manifest["events"]["vocab_sizes"]["item_id"]`(6,890,706)를 쓴다.
 - `src_inter`에는 `item_id`가 실제 번호 대신 0으로 적힌 검색 결과가 있다. 전체 506만 행 중 약 15.7만 행(3%)이다.
 
   | 결과 종류(`item_type`) | `item_id = 0`인 행 |
