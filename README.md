@@ -6,6 +6,7 @@ KuaiSAR의 추천 노출 로그에서 CTR을 넘어 5개 XTR 태스크(행동 4�
 - XTR 후보 정리: [reports/XTR_candidate.md](reports/XTR_candidate.md)
 - END 근거 자료: [reports/시간별 END 전이 분석.pdf](reports/시간별%20END%20전이%20분석.pdf)
 - 상세 실험 규약: [docs/EXPERIMENT_PROTOCOL.md](docs/EXPERIMENT_PROTOCOL.md)
+- 데이터 처리 보고서: [docs/DATA_PROCESSING.md](docs/DATA_PROCESSING.md) (수치 재계산: `scripts/data_report_stats.py`)
 - 실험 결과 Leaderboard: [LEADERBOARD.md](LEADERBOARD.md)
 
 ## 최종 Task 정의
@@ -14,11 +15,13 @@ KuaiSAR의 추천 노출 로그에서 CTR을 넘어 5개 XTR 태스크(행동 4�
 
 | Task | key | 정의 | baseline |
 |---|---|---|---|
-| Like | `like` | 이 노출에서 좋아요를 누르는가 | 단일 시점 (LightGCN, DeepFM, DCNv2, FieldTransformer) |
+| Like | `like` | 이 노출에서 좋아요를 누르는가 | 단일 시점 |
 | Search | `search` | 이 노출을 보다가 돋보기로 검색을 시작하는가 | 단일 시점 |
 | Follow | `follow` | 이 노출의 작성자를 팔로우하는가 | 단일 시점 |
 | Share | `forward` | 이 노출을 공유하는가 | 단일 시점 |
-| END 30 | `end_30m` | 이 노출 뒤 30분 동안 앱 활동이 없는가 | sequence (HyFormer 등, 연결 예정) |
+| END 30 | `end_30m` | 이 노출 뒤 30분 동안 앱 활동이 없는가 | 단일 시점 + sequence |
+
+baseline은 종류마다 3개다. 단일 시점 baseline은 DeepFM, DCNv2와 미정 1개이고, sequence baseline은 HyFormer와 미정 2개다. 행동 task는 단일 시점 baseline으로 실험한다. END는 두 종류 모두로 실험해, 같은 예측 행·split·지표에서 시퀀스 입력이 있을 때와 단일 시점 정보만 있을 때의 차이를 비교한다.
 
 KuaiSAR 원본에서는 Share 컬럼명이 `forward`이므로 코드와 설정에서도 같은 이름을 사용한다.
 
@@ -36,15 +39,15 @@ KuaiSAR 원본에서는 Share 컬럼명이 `forward`이므로 코드와 설정�
 | 축 | 조건 |
 |---|---|
 | Task | `like`, `search`, `follow`, `forward`, `end_30m` |
-| Dataset regime | `original`, `sampled_1_10` |
-| Model | LightGCN, DeepFM, DCNv2, FieldTransformer |
+| Dataset regime | `original`, `sampled_1_10` (END는 `original`만) |
+| Model | 단일 시점: DeepFM, DCNv2, 미정 1개 / sequence: HyFormer, 미정 2개 |
 | Loss | BCEWithLogitsLoss |
 | Metric | AUC (primary), LogLoss (secondary) |
 | Split | 전역 event time 기준 80/10/10 |
 
 기존에 `HyFormer`로 표기했던 정적 field-token Transformer는 실제 KDD sequence HyFormer와 구분하기 위해 `FieldTransformer`(`field_transformer`)로 이름을 바로잡았다. `src/kuaisar_xtr/model/hyformer.py`에는 KDD 구현과 동일한 `PCVRHyFormer`가 있으며, sequence domain 전처리와 `ModelInput` 연결이 확정되기 전까지 기존 4인 assignment matrix에는 포함하지 않는다.
 
-`duration_ms`, `playing_time`은 노출 후 관측되는 값이라 정적 입력 feature에서 제외한다. 과거 노출의 값은 `events/` 이력 테이블에 남겨 sequence 입력으로 쓸 수 있다.
+`duration_ms`, `playing_time`은 노출 후 관측되는 값이라 정적 입력 feature에서 제외한다. 과거 노출의 값은 `events/` 이벤트 테이블에 남겨 sequence 입력으로 쓸 수 있다.
 
 ## 1. 설치
 
@@ -109,7 +112,7 @@ data/processed/
 
 `event_ts`(ms)는 입력 feature가 아니라 이력 조회 기준 시각이다. sequence를 만들 때는 같은 사용자의 이력 중 `event_ts`보다 **이전 시각**인 이벤트만 사용한다(추천은 `event_ts < 행의 event_ts`, 검색은 `session_ts < 행의 event_ts`). 같은 묶음의 노출은 포함하지 않는다. 컬럼 정의와 인코딩 규칙은 `manifest.json`의 `events` 항목에 있다.
 
-`valid`와 `test`는 두 regime 모두 원본 분포를 공유한다. 따라서 sampling 효과를 실제 분포에서 공정하게 비교할 수 있다. 같은 seed에서는 hash-rank 기반으로 정확히 같은 표본을 만든다. user/item ID는 hash collision이 없는 contiguous ID로 변환하고, 나머지 categorical feature만 deterministic hash를 사용한다. item ID는 추천 item에 먼저 `1..num_rec_items`를 매기고 검색 결과에만 나온 item을 그 뒤에 붙인다. 정적 feature의 item vocab은 추천 item 수 그대로이고, 이력 테이블은 확장된 vocab(`events.vocab_sizes.item_id`)을 쓴다.
+`valid`와 `test`는 두 regime 모두 원본 분포를 공유한다. 따라서 sampling 효과를 실제 분포에서 공정하게 비교할 수 있다. 같은 seed에서는 hash-rank 기반으로 정확히 같은 표본을 만든다. user/item ID는 hash collision이 없는 contiguous ID로 변환하고, 나머지 categorical feature만 deterministic hash를 사용한다. item ID는 추천 item에 먼저 `1..num_rec_items`를 매기고 검색 결과에만 나온 item을 그 뒤에 붙인다. 정적 feature의 item vocab은 추천 item 수 그대로이고, 이벤트 테이블은 확장된 vocab(`events.vocab_sizes.item_id`)을 쓴다.
 
 기존 출력 덮어쓰기가 필요할 때만 `--overwrite`를 명시한다.
 
@@ -132,8 +135,8 @@ python scripts/run_experiment.py \
 
 ## 5. 4인 분할 실행
 
-각 담당자는 행동 task 하나를 맡고, Member 4는 END 30(`end_30m`)을 함께 맡는다.
-행동 task는 단일 시점 baseline 네 개를 모두 실행하므로 `4 baselines × 2 regimes = 8 runs`를 수행한다.
+각 담당자는 행동 task 하나를 맡는다.
+행동 task config는 현재 이전 구성대로 LightGCN, DeepFM, DCNv2, FieldTransformer를 original/sampled 조건에서 실행한다(`4 × 2 = 8 runs`). 세 번째 단일 시점 baseline이 정해지면 config를 맞춘다.
 Share task의 원본 컬럼명과 내부 key는 `forward`다.
 
 | 담당 | 담당 Task | 실행 명령 |
@@ -141,9 +144,14 @@ Share task의 원본 컬럼명과 내부 key는 `forward`다.
 | Member 1 | Like (`like`) | `CUDA_VISIBLE_DEVICES=0 ./run.sh member1 --device cuda:0 --resume` |
 | Member 2 | Search (`search`) | `CUDA_VISIBLE_DEVICES=1 ./run.sh member2 --device cuda:0 --resume` |
 | Member 3 | Follow (`follow`) | `CUDA_VISIBLE_DEVICES=2 ./run.sh member3 --device cuda:0 --resume` |
-| Member 4 | Share (`forward`) + END 30 (`end_30m`) | `CUDA_VISIBLE_DEVICES=3 ./run.sh member4 --device cuda:0 --resume` |
+| Member 4 | Share (`forward`) | `CUDA_VISIBLE_DEVICES=3 ./run.sh member4 --device cuda:0 --resume` |
 
-`./run.sh member4`는 현재 `forward`만 실행한다. `end_30m`은 sequence baseline과 입력 연결이 확정되면 별도 config로 추가한다.
+END 30은 아래 명령으로 실행한다. `configs/end_30m.json`에 따라 단일 시점 baseline(DeepFM, DCNv2)으로 `end_30m`을 `original` 조건에서 돌린다. sequence baseline은 입력 연결 후 config에 추가한다.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 ./run.sh end30 --device cuda:0 --resume
+```
+
 baseline별 담당 분할은 없다.
 
 `--resume`은 이미 `metrics.json`이 있는 run을 건너뛴다. 공유 스토리지에서는 각자 별도 branch/worktree를 쓰고 `runs/`는 Git에 올리지 않는다. 완료 후 결과만 집계한다.
@@ -165,7 +173,7 @@ python -m pytest -q
 ## 구조
 
 ```text
-configs/                 # 담당별 고정 조건 (행동 task)
+configs/                 # 행동 task별 config(member1~4), END 30 config(end_30m)
 docs/                    # 실험 규약과 협업 기준
 reports/                 # 기존 EDA/분석 산출물
 scripts/                 # prepare, single run, assignment, aggregate CLI
@@ -183,7 +191,7 @@ tests/
 LightGCN은 ID dot-product만 사용하는 대체 구현이 아니라 정규화된 user-item bipartite graph에서 기본 2-layer propagation을 수행한다. layer 0과 각 propagation layer embedding의 평균을 user/item 표현으로 사용하고 dot product logit을 BCE로 학습한다.
 
 - graph는 전체 데이터가 아니라 **train split의 positive action edge**로만 만든다.
-- Like는 like graph, Search는 search graph를 쓰며 Follow와 Share도 같은 규칙을 적용한다. `end_30m`은 sequence baseline으로 실험하므로 graph가 없다.
+- Like는 like graph, Search는 search graph를 쓰며 Follow와 Share도 같은 규칙을 적용한다. `end_30m`은 대응하는 행동이 없어 graph가 없다. LightGCN을 END에 쓰려면 graph 정의를 따로 정해야 한다.
 - validation/test interaction은 graph를 갱신하지 않는다.
 - LightGCN은 user/item ID만 사용하는 graph CF baseline이고, DeepFM/DCNv2/FieldTransformer는 공통 categorical context를 사용한다. KDD 구조의 HyFormer는 정적 context와 별도로 sequence 입력을 요구한다.
 

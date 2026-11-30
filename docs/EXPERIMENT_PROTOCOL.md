@@ -40,7 +40,7 @@ Sequence 입력(`end_30m` baseline): `events/` 이력 중 예측 행의 `event_t
 ## LightGCN policy
 
 - train split의 distinct positive action user-item edge만 graph에 포함한다.
-- graph는 행동 task 4개에만 만든다. `end_30m`은 sequence baseline으로 실험한다.
+- graph는 행동 task 4개에만 만든다. `end_30m`은 대응하는 행동이 없어 graph가 없다.
 - validation/test edge는 graph에 포함하지 않는다.
 - degree-normalized bipartite propagation 2 layer와 layer-wise mean을 사용한다.
 - LightGCN은 ID-only baseline이며 context feature를 입력하지 않는다.
@@ -49,16 +49,17 @@ Sequence 입력(`end_30m` baseline): `events/` 이력 중 예측 행의 `event_t
 
 - commit hash와 config 첨부
 - `manifest.json` checksum 또는 동일 파일 확인
-- 담당 행동 task의 `metrics.json` 8개(4 models × 2 regimes) 확인
+- 담당 config의 모든 run(models × tasks × regimes)에 대해 `metrics.json` 확인
 - OOM이면 batch size만 낮추고 기록
 - model architecture나 seed 변경 시 새 run name 사용
 - 실패 run은 파일을 덮지 말고 원인 기록
 
 ## 4인 merge 규칙
 
-- Member 1/2/3/4는 각각 Like/Search/Follow/Share(`forward`)를 담당하고, Member 4는 END 30(`end_30m`)을 함께 담당한다.
-- 행동 task 담당자는 LightGCN, DeepFM, DCNv2, FieldTransformer를 모두 original/sampled 조건에서 실행한다.
-- `end_30m`은 sequence baseline으로 실행하며, baseline과 config는 입력 연결이 확정되면 추가한다.
+- Member 1/2/3/4는 각각 Like/Search/Follow/Share(`forward`)를 담당한다.
+- baseline은 단일 시점 3개(DeepFM, DCNv2, 미정 1개)와 sequence 3개(HyFormer, 미정 2개)다.
+- 행동 task는 단일 시점 baseline을 original/sampled 조건에서 실행한다. 현재 행동 task config에는 이전 구성대로 LightGCN, FieldTransformer도 들어 있다.
+- `end_30m`은 단일 시점 baseline(`configs/end_30m.json`)과 sequence baseline을 모두 `original` 조건에서 실행해 비교한다. sequence baseline config는 입력 연결 후 추가한다.
 - 분담 기준은 task이며 baseline별 담당 분할은 하지 않는다.
 - Member별 config 파일의 공통 hyperparameter를 임의 변경하지 않는다.
 - 모델 변경은 `src/kuaisar_xtr/models.py`, 실행 변경은 담당 config에서만 한다.

@@ -4,7 +4,7 @@ ACTION_TASKS = ("like", "search", "follow", "forward")
 END_TASK = "end_30m"
 TASKS = {**{task: task for task in ACTION_TASKS}, END_TASK: END_TASK}
 
-# END is predicted with sequence baselines, so only action tasks get a graph.
+# END has no corresponding action, so only action tasks get a LightGCN graph.
 GRAPH_ACTION_FOR_TASK = {task: task for task in ACTION_TASKS}
 END_THRESHOLD_SECONDS = 1_800
 

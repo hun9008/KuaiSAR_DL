@@ -1,15 +1,15 @@
 # END30 재정의와 5-task 구성
 
-이번 변경 전체를 정리한 문서다.
+이번 변경 전체를 정리한 문서다. 데이터 처리 전체를 보고서 형식으로 정리한 문서는 [DATA_PROCESSING.md](DATA_PROCESSING.md)다.
 
 - **바뀐 것**: task를 행동 4개(`like`, `search`, `follow`, `forward`)와 `end_30m`으로 바꿨다. END는 모든 노출에 대해 "다음 추천 또는 검색 활동까지 30분 초과"로 다시 정의했다.
-- **추가된 것**: sequence baseline 입력용 이력 테이블(`events/`)
+- **추가된 것**: sequence baseline 입력용 이벤트 테이블(`events/`)
 - **영향 없는 것**: 행동 task 4개의 라벨, feature, split, 샘플, graph
-- **담당**: `end_30m`은 Member 4
 
 | 문서 | 내용 |
 |---|---|
-| 이 문서 | 결정 사항, 라벨 정의, 산출물, 검증, 관측 우려사항, 팀원 조치 |
+| [DATA_PROCESSING.md](DATA_PROCESSING.md) | 데이터셋부터 학습 입력까지 전체 데이터 처리 보고서. 정의, 통계, 검증, 한계, 결정 기록, 재현 정보 |
+| 이 문서 | 이번 변경의 결정 사항, 라벨 정의, 산출물, 검증, 관측 우려사항, 팀원 조치 |
 | [SEQUENCE_BASELINE_GUIDE.md](SEQUENCE_BASELINE_GUIDE.md) | `end_30m` sequence baseline 작업자용 인계 문서. 시퀀스 구성 규칙, 누설 방지, 로더와 trainer 연결 방법 |
 | [EXPERIMENT_PROTOCOL.md](EXPERIMENT_PROTOCOL.md) | 전체 실험 규약 |
 
@@ -29,7 +29,7 @@
 | 활동 이벤트 | 추천 묶음(R)과 검색 세션(S) |
 | 경계 | 다음 활동 간격과 관측 종료 조건 모두 1,800초 **초과** |
 | 관측 종료 | 다음 활동이 없어도 관측 종료까지 1,800초 초과로 남았으면 END=1 |
-| 모델 | 행동 task는 단일 시점 baseline, `end_30m`은 sequence baseline |
+| 모델 | 행동 task는 단일 시점 baseline. `end_30m`은 단일 시점과 sequence baseline 모두로 실험해 비교. 종류마다 3개(단일 시점: DeepFM, DCNv2, 미정 1개 / sequence: HyFormer, 미정 2개) |
 
 ## END 라벨 정의
 
@@ -62,7 +62,7 @@
 
 `event_ts`는 입력 feature가 아니라 이력을 자르는 기준 시각이다. 학습 로더는 `manifest["features"]` 12개만 입력으로 읽으므로 기존 학습 코드는 그대로 동작한다.
 
-### 이력 테이블
+### 이벤트 테이블
 
 기간으로 나누지 않고 전체를 한 벌만 둔다. valid/test 행도 train 기간의 이력을 볼 수 있어야 하기 때문이다. 시퀀스에는 예측 행의 `event_ts`보다 **이전 시각**의 이벤트만 쓴다(추천 `event_ts <`, 검색 `session_ts <`). 같은 묶음은 제외된다. 사용자 구간은 `user_offsets`의 `[rec_start, rec_end)`, `[search_start, search_end)`로 찾는다.
 
@@ -104,7 +104,15 @@
 - 추천 item에 먼저 `1..4,046,367`을 매기고, 검색 결과에만 나온 item 2,844,339개를 그 뒤에 붙였다. 같은 item은 추천과 검색에서 같은 ID다.
 - 정적 feature의 item vocab(`manifest["vocab_sizes"]["item_id"]`)은 추천 item 수 그대로다. 행동 task 모델의 임베딩 크기는 바뀌지 않는다.
 - 이력용 vocab은 `manifest["events"]["vocab_sizes"]["item_id"]`(6,890,706)를 쓴다.
-- `src_inter`의 `item_id = 0`은 UNKNOWN/LIVE/ADVERT 결과의 자리표시 값이라 0(missing)으로 둔다.
+- `src_inter`에는 `item_id`가 실제 번호 대신 0으로 적힌 검색 결과가 있다. 전체 506만 행 중 약 15.7만 행(3%)이다.
+
+  | 결과 종류(`item_type`) | `item_id = 0`인 행 |
+  |---|---:|
+  | UNKNOWN | 156,813 |
+  | LIVE | 298 |
+  | ADVERT | 20 |
+
+  이 0은 "0번 item"이 아니라 어떤 item인지 알 수 없다는 표시로 보인다. 데이터 분포로 판단한 것이고 공식 문서에 명시되어 있지는 않다. 실제 item으로 번호를 매기면 서로 다른 15.7만 개 결과가 item 하나로 묶여 존재하지 않는 인기 item이 생긴다. 그래서 번호를 매기지 않고 `search_events`에서 `item_id = 0`(missing)으로 둔다. 행 자체는 남기므로 그 검색 세션의 존재, 결과 수, 클릭 여부는 그대로 쓸 수 있다.
 
 ## 행동 task 4개에 대한 영향
 
@@ -116,7 +124,7 @@
 
 - 테스트 14개가 통과한다. 새로 추가한 테스트는 다음을 확인한다.
   - 같은 묶음 제외, 검색 세션 포함, 정확히 1,800초 경계, 관측 종료 처리
-  - item 사전 확장, item 0 처리, 이력 테이블 정렬과 offset
+  - item 사전 확장, item 0 처리, 이벤트 테이블 정렬과 offset
   - `end_30m` 1:10 샘플에 NULL이 없음
 - 실제 데이터는 전처리 코드와 별도로 원본 csv에서 다시 계산해 대조했다.
 
@@ -131,7 +139,7 @@
 
 - 행 단위로 다시 계산한 라벨과 파일의 라벨이 모두 일치했다(불일치 0).
 - 행동 라벨 양성 수와 split별 행 수가 원본과 일치했다.
-- 이력 테이블의 행 수, 정렬, offset, 무작위 사용자의 이력이 원본과 일치했다.
+- 이벤트 테이블의 행 수, 정렬, offset, 무작위 사용자의 이력이 원본과 일치했다.
 - 전처리 시간은 약 1분 20초다.
 
 ## 데이터 관측 우려사항
@@ -139,9 +147,9 @@
 회의에서 정한 대로 라벨 정의와 별도로 기록한다.
 
 1. **5/28 직후 사용자 급감**
-   - 약 7천 명(27%)이 5/27~28 주말을 마지막으로 이후 기록이 없다.
-   - 하루 활성 사용자가 5/28 1.6만 명에서 5/29 1.07만 명으로 줄고 회복되지 않는다.
-   - 5/30 이후 처음 등장하는 사용자는 없다.
+   - 6,844명(26.4%)이 5/27~28 주말을 마지막으로 이후 기록이 없다.
+   - 하루 활동 사용자가 5/28 16,146명에서 5/29 10,595명으로 줄고 회복되지 않는다(UTC+8 날짜, 추천·검색 활동 기준).
+   - 5/29 이후 처음 등장한 사용자는 5/29 32명, 5/30 2명이고 5/31부터는 없다.
    - 수집 중단인지 실제 이탈인지는 논문과 데이터셋 문서로 확인되지 않는다. 논문은 수집 기간(5/22~6/10)과 사용자 선정 조건만 밝히고, 사용자별 로그가 기간 끝까지 빠짐없이 있는지는 말하지 않는다.
 2. **관측 종료 처리의 영향**
    - 위 사용자들의 마지막 이벤트는 회의 결정에 따라 END=1로 들어간다.
@@ -156,17 +164,18 @@
    - 경계 직전 30분의 train 행은 라벨 계산에 valid 기간 이벤트를 본다.
    - 입력이 아니라 정답 계산이라 미래 정보 누설은 아니며, purge는 적용하지 않았다.
 6. **추천 쪽 `search`와 `src_inter`의 대응**
-   - `rec_inter`의 `search=1` 중 약 30%는 30분 안에 대응하는 `src_inter` 세션이 없다.
-   - `src_inter` 세션의 약 90%는 추천 영상의 돋보기가 아닌 다른 경로로 시작된다.
+   - `rec_inter`의 `search=1` 중 31.7%는 30분 안에 대응하는 `src_inter` 세션이 없다.
+   - `src_inter` 세션의 89.7%는 직전 10분 안에 `rec_inter`의 `search=1`이 없다. 대부분 추천 영상의 돋보기가 아닌 다른 경로로 시작된다.
 
 ## 현재 상태와 남은 일
 
 | 항목 | 상태 |
 |---|---|
-| 라벨, split, 샘플, 이력 테이블 | 완료, 검증됨 |
+| 라벨, split, 샘플, 이벤트 테이블 | 완료, 검증됨 |
 | 행동 task 4개 실행 | 기존 config로 바로 실행 가능 |
 | `end_30m` 시퀀스 로더, trainer 연결, 실행 config | 남음 ([가이드](SEQUENCE_BASELINE_GUIDE.md) 4~5절) |
-| `end_30m` 추가 baseline 2개 선정 | 남음 |
+| `end_30m` 단일 시점 baseline 실행 | config 준비됨 (`./run.sh end30`) |
+| baseline 미정분 선정 (단일 시점 1개, sequence 2개) | 남음 |
 | 시퀀스 구성 | 기본값 정해둠, 의견 있으면 반영 ([가이드](SEQUENCE_BASELINE_GUIDE.md) 상단 "현재 기본 구성") |
 | `end_30m` regime | `original`만 실험. 원래 비율이 약 1:14라 1:10 샘플의 의미가 작음 |
 | 기존 `runs/`의 `*_end_30m` 결과 | 옛 정의라 사용하지 않음 |
@@ -179,5 +188,5 @@
   ./run.sh prepare --raw-dir data/raw/KuaiSAR_v2 --output-dir data/processed --overwrite
   ```
 
-- `end_30m`은 Member 4가 담당한다. 각 담당 config(`configs/member*.json`)에서 `*_end_30m` task를 지웠으므로 `./run.sh memberN`은 행동 task만 실행한다.
+- 행동 task config(`configs/member*.json`)에서 `*_end_30m` task를 지웠으므로 `./run.sh memberN`은 행동 task만 실행한다. `end_30m`은 `./run.sh end30`으로 실행한다.
 - `end_30m` sequence baseline 작업은 [SEQUENCE_BASELINE_GUIDE.md](SEQUENCE_BASELINE_GUIDE.md)를 따른다.

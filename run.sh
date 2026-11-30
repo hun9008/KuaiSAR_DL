@@ -8,7 +8,7 @@ if [[ -x .venv/bin/python ]]; then
 fi
 
 if [[ $# -lt 1 ]]; then
-  echo "Usage: $0 {download|prepare|member1|member2|member3|member4|aggregate} [args...]" >&2
+  echo "Usage: $0 {download|prepare|member1|member2|member3|member4|end30|aggregate} [args...]" >&2
   exit 2
 fi
 
@@ -21,6 +21,7 @@ case "$command_name" in
   member2) "$python_bin" scripts/run_assignment.py --config configs/member2_search.json "$@" ;;
   member3) "$python_bin" scripts/run_assignment.py --config configs/member3_follow.json "$@" ;;
   member4) "$python_bin" scripts/run_assignment.py --config configs/member4_share.json "$@" ;;
+  end30) "$python_bin" scripts/run_assignment.py --config configs/end_30m.json "$@" ;;
   aggregate) "$python_bin" scripts/aggregate_results.py "$@" ;;
   *) echo "Unknown command: $command_name" >&2; exit 2 ;;
 esac
