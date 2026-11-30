@@ -1,20 +1,15 @@
 from __future__ import annotations
 
-TASKS = {
-    "like": "like", "search": "search", "follow": "follow", "forward": "forward",
-    "like_end_30m": "like_end_30m", "search_end_30m": "search_end_30m",
-    "follow_end_30m": "follow_end_30m", "forward_end_30m": "forward_end_30m",
-}
+ACTION_TASKS = ("like", "search", "follow", "forward")
+END_TASK = "end_30m"
+TASKS = {**{task: task for task in ACTION_TASKS}, END_TASK: END_TASK}
 
-ACTION_END_TASKS = {
-    "like_end_30m": "like", "search_end_30m": "search",
-    "follow_end_30m": "follow", "forward_end_30m": "forward",
-}
-GRAPH_ACTION_FOR_TASK = {
-    "like": "like", "search": "search", "follow": "follow", "forward": "forward",
-    **ACTION_END_TASKS,
-}
+# END is predicted with sequence baselines, so only action tasks get a graph.
+GRAPH_ACTION_FOR_TASK = {task: task for task in ACTION_TASKS}
 END_THRESHOLD_SECONDS = 1_800
+
+# Non-feature column carrying the exposure time (ms) used to cut user histories.
+EVENT_TS_COLUMN = "event_ts"
 
 # Post-interaction signals (playing_time, duration_ms) are intentionally excluded:
 # they are unavailable before an impression and would leak behavior labels.
