@@ -37,14 +37,6 @@
 
 Sequence 입력(`end_30m` baseline): 이벤트 테이블(`events/`)에서 예측 행의 `event_ts`보다 이전 시각 이벤트만 사용한다(추천 `event_ts <`, 검색 `session_ts <`). 길이는 하이퍼파라미터로 둔다.
 
-## LightGCN policy
-
-- train split의 distinct positive action user-item edge만 graph에 포함한다.
-- graph는 행동 task 4개에만 만든다. `end_30m`은 대응하는 행동이 없어 graph가 없다.
-- validation/test edge는 graph에 포함하지 않는다.
-- degree-normalized bipartite propagation 2 layer와 layer-wise mean을 사용한다.
-- LightGCN은 ID-only baseline이며 context feature를 입력하지 않는다.
-
 ## 결과 제출 체크리스트
 
 - commit hash와 config 첨부
@@ -57,11 +49,13 @@ Sequence 입력(`end_30m` baseline): 이벤트 테이블(`events/`)에서 예측
 ## 4인 merge 규칙
 
 - Member 1/2/3/4는 각각 Like/Search/Follow/Share(`forward`)를 담당한다.
-- baseline은 단일 시점 3개(DeepFM, DCNv2, 미정 1개)와 sequence 3개(HyFormer, 미정 2개)다.
-- 행동 task는 단일 시점 baseline을 original/sampled 조건에서 실행한다. 현재 행동 task config에는 이전 구성대로 LightGCN, FieldTransformer도 들어 있다.
-- `end_30m`은 단일 시점 baseline(`configs/end_30m.json`)과 sequence baseline을 모두 `original` 조건에서 실행해 비교한다. sequence baseline config는 입력 연결 후 추가한다.
+- baseline은 단일 시점 3개(Wide & Deep, DeepFM, DCNv2)와 history-aware 3개(DIN, DIEN, HyFormer)다.
+- 행동 task는 단일 시점 baseline을 original/sampled 조건에서 실행한다.
+- `end_30m`은 `configs/end_30m.json`의 단일 시점 baseline 3개와 history-aware baseline 3개를 모두 `original` 조건에서 실행해 비교한다.
+- history loader는 현재 시각 이전에서 추천 최근 `rec_history_length=50`개와 검색 최근 `search_history_length=10`세션을 선택한다. DIN/DIEN에는 두 domain을 다시 자르지 않고 종류 feature를 붙여 시간순 병합하며, HyFormer에는 같은 token을 domain별로 전달한다.
+- DIEN auxiliary negative는 train item 집합에서 해당 positive item을 제외하고 deterministic sampling하며, item ID와 category/type은 같은 item entity에서 함께 가져온다.
 - 분담 기준은 task이며 baseline별 담당 분할은 하지 않는다.
 - Member별 config 파일의 공통 hyperparameter를 임의 변경하지 않는다.
-- 모델 변경은 `src/kuaisar_xtr/models.py`, 실행 변경은 담당 config에서만 한다.
+- 모델 변경은 `src/kuaisar_xtr/model/<model>.py`, 실행 변경은 담당 config에서만 한다.
 - 각자 `assignment_{task}.json`과 필요한 `metrics.json`만 공유한다.
 - 집계 후 task × regime별 AUC 순위와 original 대비 sampled delta를 보고한다.

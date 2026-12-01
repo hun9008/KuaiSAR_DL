@@ -21,7 +21,7 @@ KuaiSAR의 추천 노출 로그에서 CTR을 넘어 5개 XTR 태스크(행동 4�
 | Share | `forward` | 이 노출을 공유하는가 | 단일 시점 |
 | END 30 | `end_30m` | 이 노출 뒤 30분 동안 앱 활동이 없는가 | 단일 시점 + sequence |
 
-baseline은 종류마다 3개다. 단일 시점 baseline은 DeepFM, DCNv2와 미정 1개이고, sequence baseline은 HyFormer와 미정 2개다. 행동 task는 단일 시점 baseline으로 실험한다. END는 두 종류 모두로 실험해, 같은 예측 행·split·지표에서 시퀀스 입력이 있을 때와 단일 시점 정보만 있을 때의 차이를 비교한다.
+baseline은 종류마다 3개다. 단일 시점 baseline은 Wide & Deep, DeepFM, DCNv2이고, history-aware baseline은 DIN, DIEN, HyFormer다. 행동 task는 단일 시점 baseline으로 실험한다. END는 두 종류 모두로 실험해, 같은 예측 행·split·지표에서 과거 이력이 있을 때와 단일 시점 정보만 있을 때의 차이를 비교한다. DIN은 이력 token을 받지만 순서 자체에는 불변이고, DIEN과 HyFormer는 순서를 모델링한다.
 
 KuaiSAR 원본에서는 Share 컬럼명이 `forward`이므로 코드와 설정에서도 같은 이름을 사용한다.
 
@@ -33,6 +33,7 @@ KuaiSAR 원본에서는 Share 컬럼명이 `forward`이므로 코드와 설정�
 - 같은 묶음의 행은 같은 라벨을 갖는다. `src_inter`는 라벨 계산과 sequence 입력(이벤트 테이블)에만 쓰고 정적 입력 feature에는 넣지 않는다.
 - 정의 결정 과정과 데이터 관측 우려사항은 [docs/END30_REDEFINITION.md](docs/END30_REDEFINITION.md)에 정리했다.
 - `end_30m` sequence baseline 작업 방법은 [docs/SEQUENCE_BASELINE_GUIDE.md](docs/SEQUENCE_BASELINE_GUIDE.md)에 정리했다.
+- 모델별 원 구현 대조 결과와 정확한 기준 commit은 [docs/MODEL_IMPLEMENTATION_AUDIT.md](docs/MODEL_IMPLEMENTATION_AUDIT.md)에 기록했다.
 
 ## 실험 행렬
 
@@ -40,18 +41,33 @@ KuaiSAR 원본에서는 Share 컬럼명이 `forward`이므로 코드와 설정�
 |---|---|
 | Task | `like`, `search`, `follow`, `forward`, `end_30m` |
 | Dataset regime | `original`, `sampled_1_10` (END는 `original`만) |
-| Model | 단일 시점: DeepFM, DCNv2, 미정 1개 / sequence: HyFormer, 미정 2개 |
-| Loss | BCEWithLogitsLoss |
+| Model | 단일 시점: Wide & Deep, DeepFM, DCNv2 / history-aware: DIN, DIEN, HyFormer |
+| Loss | BCEWithLogitsLoss (DIEN은 next-behaviour auxiliary loss 추가) |
 | Metric | AUC (primary), LogLoss (secondary) |
 | Split | 전역 event time 기준 80/10/10 |
 
-기존에 `HyFormer`로 표기했던 정적 field-token Transformer는 실제 KDD sequence HyFormer와 구분하기 위해 `FieldTransformer`(`field_transformer`)로 이름을 바로잡았다. `src/kuaisar_xtr/model/hyformer.py`에는 KDD 구현과 동일한 `PCVRHyFormer`가 있으며, sequence domain 전처리와 `ModelInput` 연결이 확정되기 전까지 기존 4인 assignment matrix에는 포함하지 않는다.
+`src/kuaisar_xtr/model/`은 여섯 baseline(`WideDeep`, `DeepFM`, `DCNv2`, `DIN`, `DIEN`, `HyFormer`)과 범용 categorical embedding만 포함한다. HyFormer는 로컬 KDD 구현과 byte 단위로 동일하며, DIN과 DIEN은 모델별 파일 안에 지정 원본의 고유 attention, activation, recurrent cell과 loss를 각각 구현한다.
 
 `duration_ms`, `playing_time`은 노출 후 관측되는 값이라 정적 입력 feature에서 제외한다. 과거 노출의 값은 `events/` 이벤트 테이블에 남겨 sequence 입력으로 쓸 수 있다.
 
 ## 1. 설치
 
 Python 3.10 이상을 사용한다.
+
+공동 서버에서는 저장소에 포함된 CUDA 12.8 conda 환경을 권장한다.
+
+```bash
+cd /home/hun/KuaiSAR_DL
+conda env create -f env.yaml
+conda activate kuaisar-dl
+python -c "import kuaisar_xtr, torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+이미 환경이 있으면 `conda env update -n kuaisar-dl -f env.yaml --prune`으로
+동기화한다. `run.sh`는 `PYTHON_BIN`, 활성 conda, `.venv`, 시스템 Python 순서로
+실행기를 선택한다.
+
+venv를 쓰려면 다음과 같이 설치한다.
 
 ```bash
 cd /home/hun/KuaiSAR_DL
@@ -93,11 +109,6 @@ data/raw/KuaiSAR_v2/
 ```text
 data/processed/
 ├── manifest.json                 # split, label 비율, vocab, sampling, END 정의, 이벤트 테이블 스키마
-├── graphs/                      # train positive edge로만 만든 LightGCN graph (행동 4개)
-│   ├── like.parquet
-│   ├── search.parquet
-│   ├── follow.parquet
-│   └── forward.parquet
 ├── original/
 │   ├── train.parquet            # feature 12개 + label 5개 + event_ts
 │   ├── valid.parquet
@@ -136,7 +147,7 @@ python scripts/run_experiment.py \
 ## 5. 4인 분할 실행
 
 각 담당자는 행동 task 하나를 맡는다.
-행동 task config는 현재 이전 구성대로 LightGCN, DeepFM, DCNv2, FieldTransformer를 original/sampled 조건에서 실행한다(`4 × 2 = 8 runs`). 세 번째 단일 시점 baseline이 정해지면 config를 맞춘다.
+행동 task config는 Wide & Deep, DeepFM, DCNv2를 original/sampled 조건에서 실행한다(`3 × 2 = 6 runs`).
 Share task의 원본 컬럼명과 내부 key는 `forward`다.
 
 | 담당 | 담당 Task | 실행 명령 |
@@ -146,7 +157,7 @@ Share task의 원본 컬럼명과 내부 key는 `forward`다.
 | Member 3 | Follow (`follow`) | `CUDA_VISIBLE_DEVICES=2 ./run.sh member3 --device cuda:0 --resume` |
 | Member 4 | Share (`forward`) | `CUDA_VISIBLE_DEVICES=3 ./run.sh member4 --device cuda:0 --resume` |
 
-END 30은 아래 명령으로 실행한다. `configs/end_30m.json`에 따라 단일 시점 baseline(DeepFM, DCNv2)으로 `end_30m`을 `original` 조건에서 돌린다. sequence baseline은 입력 연결 후 config에 추가한다.
+END 30은 아래 명령으로 실행한다. `configs/end_30m.json`에 따라 단일 시점 baseline(Wide & Deep, DeepFM, DCNv2)과 history-aware baseline(DIN, DIEN, HyFormer)을 모두 `original` 조건에서 돌린다. 세 history-aware 모델은 같은 timestamp-safe loader를 사용한다. DIN/DIEN은 추천·검색 이력을 시간순으로 합친 입력을 받고, HyFormer는 동일 이력을 추천/검색 domain으로 나누어 받는다. DIEN 학습에서는 실제 다음 item과 다른 train item을 뽑아 auxiliary loss를 함께 계산한다.
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 ./run.sh end30 --device cuda:0 --resume
@@ -155,6 +166,16 @@ CUDA_VISIBLE_DEVICES=0 ./run.sh end30 --device cuda:0 --resume
 baseline별 담당 분할은 없다.
 
 `--resume`은 이미 `metrics.json`이 있는 run을 건너뛴다. 공유 스토리지에서는 각자 별도 branch/worktree를 쓰고 `runs/`는 Git에 올리지 않는다. 완료 후 결과만 집계한다.
+
+학습 전 task matrix와 conda 실행기만 확인하려면 다음을 실행한다.
+
+```bash
+./run.sh member1 --device cuda:0 --dry-run
+./run.sh member2 --device cuda:0 --dry-run
+./run.sh member3 --device cuda:0 --dry-run
+./run.sh member4 --device cuda:0 --dry-run
+./run.sh end30  --device cuda:0 --dry-run
+```
 
 ```bash
 ./run.sh aggregate --runs-dir runs --output runs/summary.csv
@@ -168,7 +189,7 @@ baseline별 담당 분할은 없다.
 python -m pytest -q
 ```
 
-테스트는 네 모델의 forward/backward, nullable END 처리, sampled path 분리, synthetic KuaiSAR CSV → Parquet → 1 epoch 학습까지 확인한다.
+테스트는 여섯 baseline의 forward/backward, strict history cutoff, DIEN item-level negative 및 auxiliary loss, nullable END 처리, sampled path 분리, synthetic KuaiSAR CSV → Parquet → history-aware 1 epoch 학습까지 확인한다.
 
 ## 구조
 
@@ -178,21 +199,11 @@ docs/                    # 실험 규약과 협업 기준
 reports/                 # 기존 EDA/분석 산출물
 scripts/                 # prepare, single run, assignment, aggregate CLI
 src/kuaisar_xtr/
-├── prepare.py           # join, END, temporal split, sampling, train graph, history tables
-├── data.py              # row-group streaming loader, graph loader
-├── models.py            # LightGCN propagation + three context baselines
+├── prepare.py           # join, END, temporal split, sampling, history tables
+├── data.py              # row-group loader, strict-cutoff history, DIEN negative sampling
+├── model/               # 여섯 CTR baseline과 공통 categorical embedding
+├── models.py            # model/의 이전 import 경로 호환용 export
 ├── trainer.py           # early stop, checkpoint, AUC/LogLoss
 └── config.py            # serializable experiment config
 tests/
 ```
-
-### LightGCN graph 정의
-
-LightGCN은 ID dot-product만 사용하는 대체 구현이 아니라 정규화된 user-item bipartite graph에서 기본 2-layer propagation을 수행한다. layer 0과 각 propagation layer embedding의 평균을 user/item 표현으로 사용하고 dot product logit을 BCE로 학습한다.
-
-- graph는 전체 데이터가 아니라 **train split의 positive action edge**로만 만든다.
-- Like는 like graph, Search는 search graph를 쓰며 Follow와 Share도 같은 규칙을 적용한다. `end_30m`은 대응하는 행동이 없어 graph가 없다. LightGCN을 END에 쓰려면 graph 정의를 따로 정해야 한다.
-- validation/test interaction은 graph를 갱신하지 않는다.
-- LightGCN은 user/item ID만 사용하는 graph CF baseline이고, DeepFM/DCNv2/FieldTransformer는 공통 categorical context를 사용한다. KDD 구조의 HyFormer는 정적 context와 별도로 sequence 입력을 요구한다.
-
-기본은 `lightgcn_layers=2`, LightGCN 전용 row batch는 `lightgcn_batch_size=65536`이다. graph 전파 메모리가 부족하면 담당 config에서 LightGCN batch size만 낮추고 기록한다.

@@ -20,9 +20,12 @@ class ExperimentConfig:
     learning_rate: float = 1e-3
     weight_decay: float = 1e-6
     embedding_dim: int = 32
-    lightgcn_layers: int = 2
-    lightgcn_batch_size: int = 65_536
     hidden_dims: tuple[int, ...] = (256, 128)
+    rec_history_length: int = 50
+    search_history_length: int = 10
+    num_time_buckets: int = 65
+    dien_auxiliary_loss_weight: float = 1.0
+    wide_cross_bucket_size: int = 1_000_003
     num_workers: int = 2
     device: str = "auto"
     max_train_steps: int | None = None

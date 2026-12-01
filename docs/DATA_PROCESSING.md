@@ -111,7 +111,7 @@ KuaiSAR(Sun et al., CIKM 2023, arXiv 2306.07705)의 공식 배포본 v2(Zenodo `
 | Share | `forward` | 이 노출을 공유 (`rec_inter.forward > 0`) | 단일 시점 |
 | END 30 | `end_30m` | 이 노출 뒤 30분 동안 앱 활동이 없음 (2.2절) | 단일 시점 + sequence |
 
-baseline은 종류마다 3개다. 단일 시점 baseline은 DeepFM, DCNv2와 미정 1개이고, sequence baseline은 HyFormer와 미정 2개다.
+baseline은 종류마다 3개다. 단일 시점 baseline은 Wide & Deep, DeepFM, DCNv2이고, history-aware baseline은 DIN, DIEN, HyFormer다.
 
 - **단일 시점 baseline**: 노출 시점의 정적 feature 12개(3.1절)만 입력으로 받는다.
 - **sequence baseline**: 같은 정적 feature 12개에 과거 추천·검색 이력(5절)을 더해 받는다.
@@ -234,11 +234,7 @@ baseline은 종류마다 3개다. 단일 시점 baseline은 DeepFM, DCNv2와 미
 
 `end_30m`은 원래 비율이 약 1:14라 1:10 샘플이 학습 분포를 거의 바꾸지 않는다. 그래서 `original`만 실험한다. sampled 파일은 같은 코드로 만들어지지만 쓰지 않는다.
 
-### 4.3 LightGCN 그래프
-
-행동 task마다 train 기간의 양성 `(user_id, item_id)` 쌍(중복 제거)으로 그래프를 만든다. valid와 test의 상호작용은 넣지 않는다. 간선 수는 like 371,424, search 47,288, follow 53,333, forward 36,802다. `end_30m`은 대응하는 행동이 없어 그래프가 없다. 세 번째 단일 시점 baseline으로 LightGCN을 쓴다면 END에 쓸 그래프(예: 클릭 그래프)를 따로 정해야 한다.
-
-### 4.4 학습 시 읽기
+### 4.3 학습 시 읽기
 
 - 라벨이 NULL인 행은 행 묶음(row group)을 읽자마자 뺀다. 남은 행을 다음 묶음으로 이어 붙여 `batch_size` 크기의 배치를 만든다.
 - 학습에서 마지막에 1행만 남으면 BatchNorm 오류를 막기 위해 버린다. 평가는 모든 행을 쓴다.
@@ -375,7 +371,7 @@ baseline은 종류마다 3개다. 단일 시점 baseline은 DeepFM, DCNv2와 미
 | END 활동 이벤트를 추천 묶음 + 검색 세션으로 정의 | issue #1, 회의 | END 근거 자료의 정의. 옆 행이 다음 이벤트로 잡히는 문제 해결 |
 | 30분 경계는 모두 초과(`>`) | 회의 | – |
 | 관측 종료까지 30분 초과로 남은 마지막 활동은 END = 1 | 회의 | 위험은 7.1절 |
-| baseline 구성: 단일 시점 3개(DeepFM, DCNv2, 미정 1개), sequence 3개(HyFormer, 미정 2개) | 회의 | – |
+| baseline 구성: 단일 시점 3개(Wide & Deep, DeepFM, DCNv2), history-aware 3개(DIN, DIEN, HyFormer) | 확정 | 2026-12-01 |
 | 행동 task는 단일 시점, END는 단일 시점과 sequence 모두 실험해 비교 | 회의 | 시퀀스 입력 유무에 따른 차이 분석 |
 | 검색 전용 item을 같은 ID 체계에 뒤쪽 번호로 추가 | 데이터 처리 중 결정 | 추천·검색의 같은 item을 같은 번호로. 기존 번호 유지 |
 | `src_inter.item_id = 0`은 결측 | 데이터 처리 중 결정 | 1.4절, 3.3절 |

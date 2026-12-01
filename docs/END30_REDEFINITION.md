@@ -29,7 +29,7 @@
 | 활동 이벤트 | 추천 묶음(R)과 검색 세션(S) |
 | 경계 | 다음 활동 간격과 관측 종료 조건 모두 1,800초 **초과** |
 | 관측 종료 | 다음 활동이 없어도 관측 종료까지 1,800초 초과로 남았으면 END=1 |
-| 모델 | 행동 task는 단일 시점 baseline. `end_30m`은 단일 시점과 sequence baseline 모두로 실험해 비교. 종류마다 3개(단일 시점: DeepFM, DCNv2, 미정 1개 / sequence: HyFormer, 미정 2개) |
+| 모델 | 행동 task는 단일 시점 baseline. `end_30m`은 단일 시점과 history-aware baseline 모두로 실험해 비교. 종류마다 3개(단일 시점: Wide & Deep, DeepFM, DCNv2 / history-aware: DIN, DIEN, HyFormer) |
 
 ## END 라벨 정의
 
@@ -175,7 +175,7 @@
 | 행동 task 4개 실행 | 기존 config로 바로 실행 가능 |
 | `end_30m` 시퀀스 로더, trainer 연결, 실행 config | 남음 ([가이드](SEQUENCE_BASELINE_GUIDE.md) 4~5절) |
 | `end_30m` 단일 시점 baseline 실행 | config 준비됨 (`./run.sh end30`) |
-| baseline 미정분 선정 (단일 시점 1개, sequence 2개) | 남음 |
+| baseline 선정 (단일 시점 3개, history-aware 3개) | 완료 |
 | 시퀀스 구성 | 기본값 정해둠, 의견 있으면 반영 ([가이드](SEQUENCE_BASELINE_GUIDE.md) 상단 "현재 기본 구성") |
 | `end_30m` regime | `original`만 실험. 원래 비율이 약 1:14라 1:10 샘플의 의미가 작음 |
 | 기존 `runs/`의 `*_end_30m` 결과 | 옛 정의라 사용하지 않음 |

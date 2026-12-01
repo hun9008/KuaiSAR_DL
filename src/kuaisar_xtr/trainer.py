@@ -10,18 +10,102 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from .config import ExperimentConfig
-from .data import ParquetBatchDataset, load_data_spec, load_lightgcn_graph, split_path
-from .model import build_model
+from .data import (
+    ITEM_FEATURES,
+    MERGED_FEATURES,
+    ParquetBatchDataset,
+    SequenceBatch,
+    SequenceHistoryStore,
+    load_data_spec,
+    split_path,
+)
+from .model import DIEN, DIENInput, DINInput, ModelInput, build_model
 from .utils import atomic_json_dump, resolve_device, set_seed
 
 
+SEQUENCE_MODELS = {"din", "dien", "hyformer"}
+CONTEXT_FEATURES = (
+    "user_id",
+    "onehot_feat1",
+    "onehot_feat2",
+    "search_active_level",
+    "rec_active_level",
+    "event_hour",
+    "event_dow",
+)
+TARGET_FEATURES = ITEM_FEATURES
+
+
+def _to_device(batch: SequenceBatch, device: torch.device) -> SequenceBatch:
+    return SequenceBatch(
+        *(value.to(device, non_blocking=True) if value is not None else None for value in batch)
+    )
+
+
+def _adapt_sequence_input(
+    model_name: str,
+    batch: SequenceBatch,
+    feature_index: dict[str, int],
+) -> DINInput | DIENInput | ModelInput:
+    static = batch.static_features
+    context = static[:, [feature_index[name] for name in CONTEXT_FEATURES]]
+    target_items = static[:, [feature_index[name] for name in TARGET_FEATURES]]
+    target = static.new_zeros((static.size(0), len(MERGED_FEATURES)))
+    target[:, 0] = 1
+    target[:, 1 : 1 + len(TARGET_FEATURES)] = target_items
+    if model_name == "din":
+        return DINInput(
+            context, target, batch.merged_history, batch.merged_lengths
+        )
+    if model_name == "dien":
+        return DIENInput(
+            context,
+            target,
+            batch.merged_history,
+            batch.merged_lengths,
+            batch.negative_history,
+        )
+    batch_size = static.size(0)
+    return ModelInput(
+        user_int_feats=context,
+        item_int_feats=target_items,
+        user_dense_feats=static.new_empty((batch_size, 0), dtype=torch.float32),
+        item_dense_feats=static.new_empty((batch_size, 0), dtype=torch.float32),
+        seq_data={
+            "rec": batch.rec_history.transpose(1, 2),
+            "search": batch.search_history.transpose(1, 2),
+        },
+        seq_lens={"rec": batch.rec_lengths, "search": batch.search_lengths},
+        seq_time_buckets={
+            "rec": batch.rec_time_buckets,
+            "search": batch.search_time_buckets,
+        },
+    )
+
+
+def _forward_logits(model: nn.Module, inputs) -> torch.Tensor:
+    logits = model(inputs)
+    return logits.squeeze(-1) if logits.ndim == 2 and logits.size(-1) == 1 else logits
+
+
 @torch.no_grad()
-def evaluate(model: nn.Module, loader: DataLoader, device: torch.device) -> dict[str, float | int | None]:
+def evaluate(
+    model: nn.Module,
+    loader: DataLoader,
+    device: torch.device,
+    model_name: str,
+    feature_index: dict[str, int],
+) -> dict[str, float | int | None]:
     model.eval()
     labels, scores = [], []
-    for x, y in loader:
-        x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
-        logits = model(x)
+    for batch, y in loader:
+        y = y.to(device, non_blocking=True)
+        if isinstance(batch, SequenceBatch):
+            batch = _to_device(batch, device)
+            inputs = _adapt_sequence_input(model_name, batch, feature_index)
+        else:
+            inputs = batch.to(device, non_blocking=True)
+        logits = _forward_logits(model, inputs)
         labels.append(y.cpu().numpy())
         scores.append(torch.sigmoid(logits).cpu().numpy())
     if not labels:
@@ -34,18 +118,31 @@ def evaluate(model: nn.Module, loader: DataLoader, device: torch.device) -> dict
 def run_experiment(config: ExperimentConfig) -> dict:
     set_seed(config.seed)
     features, vocab_sizes = load_data_spec(config.data_dir)
+    feature_index = {name: index for index, name in enumerate(features)}
+    model_name = config.model.lower()
     device = resolve_device(config.device)
     run_name = f"{config.model}__{config.task}__{config.regime}__seed{config.seed}"
     run_dir = Path(config.output_dir) / run_name
     run_dir.mkdir(parents=True, exist_ok=True)
     atomic_json_dump(config.to_dict(), run_dir / "config.json")
 
-    effective_batch_size = config.lightgcn_batch_size if config.model.lower() == "lightgcn" else config.batch_size
+    effective_batch_size = config.batch_size
+    sequence_store = None
+    if model_name in SEQUENCE_MODELS:
+        sequence_store = SequenceHistoryStore(
+            config.data_dir,
+            rec_history_length=config.rec_history_length,
+            search_history_length=config.search_history_length,
+            num_time_buckets=config.num_time_buckets,
+            seed=config.seed,
+        )
     datasets = {
         split: ParquetBatchDataset(
             split_path(config.data_dir, config.regime, config.task, split), features,
             config.task, effective_batch_size, split == "train", config.seed,
             drop_singleton=split == "train",
+            sequence_store=sequence_store,
+            include_negative_history=(model_name == "dien" and split == "train"),
         )
         for split in ("train", "valid", "test")
     }
@@ -53,20 +150,71 @@ def run_experiment(config: ExperimentConfig) -> dict:
         split: DataLoader(ds, batch_size=None, num_workers=config.num_workers, pin_memory=device.type == "cuda")
         for split, ds in datasets.items()
     }
-    graph_metadata = None
-    edge_users = edge_items = None
-    if config.model.lower() == "lightgcn":
-        edge_users, edge_items, graph_metadata = load_lightgcn_graph(config.data_dir, config.task)
-        if not edge_users.numel():
-            raise ValueError(f"LightGCN graph for {config.task} has no train-positive edges")
+    history_kwargs = None
+    hyformer_kwargs = None
+    if sequence_store is not None:
+        context_indices = [feature_index[name] for name in CONTEXT_FEATURES]
+        target_indices = [feature_index[name] for name in TARGET_FEATURES]
+        context_vocab = [vocab_sizes[index] for index in context_indices]
+        target_vocab = sequence_store.merged_vocab_sizes
+        history_kwargs = {
+            "context_vocab_sizes": context_vocab,
+            "target_vocab_sizes": target_vocab,
+            "dim": config.embedding_dim,
+            "hidden_dims": config.hidden_dims,
+        }
+        if model_name == "dien":
+            history_kwargs["auxiliary_loss_weight"] = (
+                config.dien_auxiliary_loss_weight
+            )
+        # One grouped user token, one grouped item token and two queries give
+        # T=4, retaining the original full RankMixer with the usual d_model=32.
+        d_model = max(4, ((config.embedding_dim + 3) // 4) * 4)
+        num_heads = next(
+            heads for heads in (4, 2, 1) if d_model % heads == 0
+        )
+        hyformer_kwargs = {
+            "user_int_feature_specs": [
+                (vocab_sizes[index] - 1, offset, 1)
+                for offset, index in enumerate(context_indices)
+            ],
+            "item_int_feature_specs": [
+                (vocab_sizes[index] - 1, offset, 1)
+                for offset, index in enumerate(target_indices)
+            ],
+            "user_dense_dim": 0,
+            "item_dense_dim": 0,
+            "seq_vocab_sizes": {
+                "rec": [size - 1 for size in sequence_store.rec_vocab_sizes],
+                "search": [size - 1 for size in sequence_store.search_vocab_sizes],
+            },
+            "user_ns_groups": [list(range(len(context_indices)))],
+            "item_ns_groups": [list(range(len(target_indices)))],
+            "d_model": d_model,
+            "emb_dim": config.embedding_dim,
+            "num_queries": 1,
+            "num_hyformer_blocks": 2,
+            "num_heads": num_heads,
+            "seq_encoder_type": "transformer",
+            "hidden_mult": 4,
+            "dropout_rate": 0.01,
+            "seq_top_k": config.rec_history_length,
+            "seq_causal": False,
+            "action_num": 1,
+            "num_time_buckets": config.num_time_buckets,
+            "rank_mixer_mode": "full",
+            "use_rope": False,
+            "ns_tokenizer_type": "group",
+        }
     model = build_model(
         config.model,
         vocab_sizes,
         config.embedding_dim,
         config.hidden_dims,
-        edge_users=edge_users,
-        edge_items=edge_items,
-        lightgcn_layers=config.lightgcn_layers,
+        feature_names=features,
+        wide_cross_bucket_size=config.wide_cross_bucket_size,
+        history_kwargs=history_kwargs,
+        hyformer_kwargs=hyformer_kwargs,
     ).to(device)
     print(
         f"[START] model={config.model} task={config.task} regime={config.regime} "
@@ -83,18 +231,26 @@ def run_experiment(config: ExperimentConfig) -> dict:
         datasets["train"].set_epoch(epoch)
         model.train()
         total_loss, total_rows = 0.0, 0
-        for step, (x, y) in enumerate(loaders["train"], start=1):
-            x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+        for step, (batch, y) in enumerate(loaders["train"], start=1):
+            y = y.to(device, non_blocking=True)
+            if isinstance(batch, SequenceBatch):
+                batch = _to_device(batch, device)
+                inputs = _adapt_sequence_input(model_name, batch, feature_index)
+            else:
+                inputs = batch.to(device, non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
-            logits = model(x)
-            loss = criterion(logits, y)
+            if isinstance(model, DIEN):
+                loss = model.compute_loss(inputs, y)
+            else:
+                logits = _forward_logits(model, inputs)
+                loss = criterion(logits, y)
             loss.backward()
             optimizer.step()
             total_loss += float(loss.item()) * y.numel()
             total_rows += y.numel()
             if config.max_train_steps and step >= config.max_train_steps:
                 break
-        valid = evaluate(model, loaders["valid"], device)
+        valid = evaluate(model, loaders["valid"], device, model_name, feature_index)
         record = {"epoch": epoch, "train_rows": total_rows, "train_loss": total_loss / max(total_rows, 1), **{f"valid_{k}": v for k, v in valid.items()}}
         history.append(record)
         atomic_json_dump(history, run_dir / "history.json")
@@ -116,12 +272,11 @@ def run_experiment(config: ExperimentConfig) -> dict:
         torch.save({"model": model.state_dict(), "config": config.to_dict(), "features": features, "vocab_sizes": vocab_sizes}, checkpoint)
     payload = torch.load(checkpoint, map_location=device, weights_only=False)
     model.load_state_dict(payload["model"])
-    test = evaluate(model, loaders["test"], device)
+    test = evaluate(model, loaders["test"], device, model_name, feature_index)
     result = {
         "run_name": run_name, "model": config.model, "task": config.task, "regime": config.regime,
         "seed": config.seed, "best_valid_auc": None if best_auc == -float("inf") else best_auc,
         **{f"test_{k}": v for k, v in test.items()}, "epochs_ran": len(history),
-        "lightgcn_graph": graph_metadata,
         "elapsed_seconds": round(time.time() - started, 3),
     }
     atomic_json_dump(result, run_dir / "metrics.json")

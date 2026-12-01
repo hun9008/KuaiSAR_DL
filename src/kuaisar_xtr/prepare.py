@@ -13,7 +13,6 @@ from .constants import (
     END_TASK,
     END_THRESHOLD_SECONDS,
     EVENT_TS_COLUMN,
-    GRAPH_ACTION_FOR_TASK,
     TASKS,
 )
 from .utils import atomic_json_dump
@@ -218,25 +217,6 @@ def prepare_dataset(
         _copy(con, f"SELECT {selected_columns} FROM examples WHERE {predicate}",
               output_dir / "original" / f"{split}.parquet", split_args[split])
 
-    graph_dir = output_dir / "graphs"
-    graph_dir.mkdir(exist_ok=True)
-    graph_stats = {}
-    for action in ACTION_TASKS:
-        action_id = _ident(action)
-        con.execute(f"""
-            COPY (
-                SELECT DISTINCT user_id, item_id
-                FROM examples
-                WHERE event_time < ? AND {action_id} = 1
-            ) TO '{_q(graph_dir / f"{action}.parquet")}' (FORMAT PARQUET, COMPRESSION ZSTD)
-        """, [train_cut])
-        graph_stats[action] = {
-            "path": f"graphs/{action}.parquet",
-            "edges": int(con.execute(
-                f"SELECT count(*) FROM (SELECT DISTINCT user_id, item_id FROM examples WHERE event_time < ? AND {action_id}=1)",
-                [train_cut],
-            ).fetchone()[0]),
-        }
     # Balanced variants reuse untouched validation/test sets; only training is sampled.
     for task in TASKS:
         task_dir = output_dir / "sampled_1_10" / task
@@ -351,7 +331,7 @@ def prepare_dataset(
     keyword_max = con.execute("SELECT max(list_max(keyword)) FROM search_events").fetchone()[0]
     observation_end = datetime.fromtimestamp(observation_end_ts / 1000, tz=_RAW_TZ)
     manifest = {
-        "version": 3, "features": CATEGORICAL_FEATURES, "vocab_sizes": vocab_sizes,
+        "version": 4, "features": CATEGORICAL_FEATURES, "vocab_sizes": vocab_sizes,
         "tasks": list(TASKS), "action_tasks": list(ACTION_TASKS),
         "metadata_columns": {EVENT_TS_COLUMN: "exposure time in ms (rec_inter.timestamp); history cut point, not a feature"},
         "end_definition": {
@@ -385,11 +365,6 @@ def prepare_dataset(
             "method": "contiguous_full_corpus_entities", "padding_id": 0, "hash_collisions": False,
             "item_id": "rec_inter items take 1..num_rec_items; search-only items follow",
             "search_item_id_zero": "src_inter item_id 0 is a placeholder and maps to 0 (missing)",
-        },
-        "lightgcn_graphs": {
-            "definition": "distinct positive action edges from train split only",
-            "task_to_action": GRAPH_ACTION_FOR_TASK,
-            "actions": graph_stats,
         },
         "events": {
             "split": "none (full period); use only events strictly before the row's event_ts",

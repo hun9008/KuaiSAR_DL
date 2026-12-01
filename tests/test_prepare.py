@@ -2,10 +2,12 @@ from pathlib import Path
 
 import pandas as pd
 import pyarrow.parquet as pq
+import torch
 
 from kuaisar_xtr.prepare import prepare_dataset
 from kuaisar_xtr.config import ExperimentConfig
 from kuaisar_xtr.trainer import run_experiment
+from kuaisar_xtr.data import SequenceHistoryStore
 
 MINUTE_MS = 60_000
 BASE_MS = 1_767_225_600_000  # 2026-01-01 00:00:00 UTC
@@ -78,11 +80,8 @@ def test_prepare_dataset_end_to_end(tmp_path: Path) -> None:
     assert (output / "original/train.parquet").exists()
     assert (output / "sampled_1_10/like/train.parquet").exists()
     assert (output / "sampled_1_10/end_30m/train.parquet").exists()
-    assert (output / "graphs/like.parquet").exists()
-    assert not (output / "graphs/end_30m.parquet").exists()
-    assert manifest["version"] == 3
+    assert manifest["version"] == 4
     assert manifest["id_mapping"]["hash_collisions"] is False
-    assert manifest["lightgcn_graphs"]["task_to_action"] == {t: t for t in ("like", "search", "follow", "forward")}
     assert manifest["sampling"]["train_only"] is True
     assert manifest["tasks"] == ["like", "search", "follow", "forward", "end_30m"]
     original = pd.read_parquet(output / "original/train.parquet")
@@ -97,17 +96,6 @@ def test_prepare_dataset_end_to_end(tmp_path: Path) -> None:
     label_order = sampled["like"].tolist()
     assert label_order != sorted(label_order) and label_order != sorted(label_order, reverse=True)
     assert pd.read_parquet(output / "sampled_1_10/end_30m/train.parquet")["end_30m"].notna().all()
-    graph = pd.read_parquet(output / "graphs/like.parquet")
-    positive_pairs = original.loc[original["like"] == 1, ["user_id", "item_id"]].drop_duplicates()
-    assert set(map(tuple, graph.to_numpy())) == set(map(tuple, positive_pairs.to_numpy()))
-    result = run_experiment(ExperimentConfig(
-        model="lightgcn", task="like", data_dir=str(output),
-        output_dir=str(tmp_path / "runs"), batch_size=16, epochs=1,
-        patience=1, embedding_dim=4, hidden_dims=(8,), num_workers=0,
-        device="cpu", max_train_steps=2,
-    ))
-    assert result["test_rows"] > 0
-    assert (tmp_path / "runs/lightgcn__like__original__seed42/metrics.json").exists()
     result = run_experiment(ExperimentConfig(
         model="dcnv2", task="end_30m", data_dir=str(output),
         output_dir=str(tmp_path / "runs"), batch_size=16, epochs=1,
@@ -115,6 +103,19 @@ def test_prepare_dataset_end_to_end(tmp_path: Path) -> None:
         device="cpu", max_train_steps=2,
     ))
     assert result["test_rows"] > 0
+
+    # Every history-aware model must be runnable from the same prepared event
+    # tables and strict timestamp cutoff, including DIEN's auxiliary samples.
+    for model in ("din", "dien", "hyformer"):
+        result = run_experiment(ExperimentConfig(
+            model=model, task="end_30m", data_dir=str(output),
+            output_dir=str(tmp_path / "runs"), batch_size=16, epochs=1,
+            patience=1, embedding_dim=4, hidden_dims=(8,), num_workers=0,
+            device="cpu", max_train_steps=1, rec_history_length=4,
+            search_history_length=2,
+            wide_cross_bucket_size=101,
+        ))
+        assert result["test_rows"] > 0
 
 
 def test_end_label_uses_blocks_search_sessions_and_observation_end(tmp_path: Path) -> None:
@@ -191,3 +192,32 @@ def test_end_label_uses_blocks_search_sessions_and_observation_end(tmp_path: Pat
     assert set(codes) == {"HISTORY", "USER_INPUT"}
     assert user1_search["search_source"].tolist() == [codes["HISTORY"]] * 2
     assert pq.ParquetFile(output / "events/search_events.parquet").schema_arrow.field("keyword").type.value_type.bit_width == 64
+
+    store = SequenceHistoryStore(
+        output, rec_history_length=3, search_history_length=2, seed=7
+    )
+    prediction = rows.loc[
+        (rows["user_id"] == 1) & (rows["event_ts"] == BASE_MS + 50 * m)
+    ].iloc[[0]]
+    batch = store.build_batch(
+        prediction[manifest["features"]].to_numpy(dtype="int64"),
+        prediction["event_ts"].to_numpy(dtype="int64"),
+        include_negative=True,
+    )
+    assert batch.rec_lengths.item() == 3
+    assert batch.search_lengths.item() == 1  # two result rows -> one session token
+    search_token = batch.search_history[0, 0].tolist()
+    assert search_token == [codes["HISTORY"], 0, 2, 2]
+    assert batch.search_time_buckets[0, 0].item() == 11  # log2(20 minutes in seconds)
+    assert batch.merged_lengths.item() >= batch.rec_lengths.item()
+    valid_tokens = batch.merged_history[0, : batch.merged_lengths.item()]
+    assert set(valid_tokens[:, 0].tolist()) == {1, 2}
+    positive_items = valid_tokens[:, 1]
+    negative_items = batch.negative_history[
+        0, : batch.merged_lengths.item(), 1
+    ]
+    assert torch.all(negative_items != positive_items)
+    negative_tokens = batch.negative_history[0, : batch.merged_lengths.item()]
+    search_mask = valid_tokens[:, 0] == 2
+    assert torch.equal(negative_tokens[search_mask, 0], valid_tokens[search_mask, 0])
+    assert torch.equal(negative_tokens[search_mask, 2:], valid_tokens[search_mask, 2:])

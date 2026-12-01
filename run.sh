@@ -2,9 +2,14 @@
 set -euo pipefail
 umask 002
 
-python_bin="${PYTHON_BIN:-python}"
-if [[ -x .venv/bin/python ]]; then
+if [[ -n "${PYTHON_BIN:-}" ]]; then
+  python_bin="$PYTHON_BIN"
+elif [[ -n "${CONDA_PREFIX:-}" && -x "$CONDA_PREFIX/bin/python" ]]; then
+  python_bin="$CONDA_PREFIX/bin/python"
+elif [[ -x .venv/bin/python ]]; then
   python_bin=".venv/bin/python"
+else
+  python_bin="python"
 fi
 
 if [[ $# -lt 1 ]]; then

@@ -14,7 +14,7 @@ def main() -> None:
     parser.add_argument("--config", required=True)
     parser.add_argument(
         "--model",
-        choices=["lightgcn", "deepfm", "dcnv2", "field_transformer", "hyformer"],
+        choices=["wide_deep", "deepfm", "dcnv2", "din", "dien", "hyformer"],
     )
     parser.add_argument("--task")
     parser.add_argument("--regime", choices=["original", "sampled_1_10"])

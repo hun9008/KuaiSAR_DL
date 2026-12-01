@@ -15,6 +15,12 @@ def main() -> None:
     parser.add_argument("--config", required=True)
     parser.add_argument("--device")
     parser.add_argument("--resume", action="store_true", help="Skip runs with metrics.json")
+    parser.add_argument("--max-train-steps", type=int)
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate and print the assignment matrix without training",
+    )
     args = parser.parse_args()
     payload = json.loads(Path(args.config).read_text(encoding="utf-8"))
     models, tasks, regimes = payload.pop("models"), payload.pop("tasks"), payload.pop("regimes")
@@ -30,15 +36,26 @@ def main() -> None:
                 config = ExperimentConfig(model=model, task=task, regime=regime, **payload)
                 if args.device:
                     config.device = args.device
+                if args.max_train_steps is not None:
+                    config.max_train_steps = args.max_train_steps
                 run_name = f"{model}__{task}__{regime}__seed{config.seed}"
                 metrics = Path(config.output_dir) / run_name / "metrics.json"
-                if args.resume and metrics.exists():
+                if args.dry_run:
+                    print(
+                        f"[{run_index}/{total}] DRY-RUN {run_name} "
+                        f"device={config.device}",
+                        flush=True,
+                    )
+                elif args.resume and metrics.exists():
                     print(f"[{run_index}/{total}] SKIP completed {run_name}", flush=True)
                     results.append(json.loads(metrics.read_text(encoding="utf-8")))
                 else:
                     print(f"[{run_index}/{total}] RUN {run_name}", flush=True)
                     results.append(run_experiment(config))
-                atomic_json_dump(results, Path(config.output_dir) / f"assignment_{assignment_name}.json")
+                if not args.dry_run:
+                    atomic_json_dump(results, Path(config.output_dir) / f"assignment_{assignment_name}.json")
+    if args.dry_run:
+        return
     print(json.dumps(results, indent=2), flush=True)
 
 

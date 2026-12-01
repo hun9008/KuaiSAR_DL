@@ -156,7 +156,6 @@ def main() -> None:
         n, pos = one(con, f"SELECT count(*), sum(\"{task}\") FROM read_parquet('{out / 'sampled_1_10' / task / 'train.parquet'}')")
         sampled[task] = {"rows": int(n), "positive": int(pos), "negative_per_positive": round((n - pos) / pos, 3)}
     stats["sampled_1_10_train"] = sampled
-    stats["lightgcn_graph_edges"] = {a: v["edges"] for a, v in manifest["lightgcn_graphs"]["actions"].items()}
     stats["end_original_negative_per_positive_train"] = round(
         (manifest["stats"]["end_30m"]["train"]["rows"] - manifest["stats"]["end_30m"]["train"]["positive"])
         / manifest["stats"]["end_30m"]["train"]["positive"], 3)

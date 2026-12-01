@@ -1,30 +1,33 @@
-"""Backward-compatible model imports.
-
-New code should import from :mod:`kuaisar_xtr.model`.
-"""
+"""Backward-compatible exports for the six experiment baselines."""
 
 from .model import (
     DCNv2,
     DeepFM,
+    DIEN,
+    DIENInput,
+    DIN,
+    DINInput,
     FieldEmbedding,
-    FieldTransformer,
     HyFormer,
-    LightGCN,
     MODEL_REGISTRY,
     ModelInput,
     PCVRHyFormer,
+    WideDeep,
     build_model,
 )
 
 __all__ = [
     "DCNv2",
     "DeepFM",
+    "DIEN",
+    "DIENInput",
+    "DIN",
+    "DINInput",
     "FieldEmbedding",
-    "FieldTransformer",
     "HyFormer",
-    "LightGCN",
     "MODEL_REGISTRY",
     "ModelInput",
     "PCVRHyFormer",
+    "WideDeep",
     "build_model",
 ]
