@@ -373,6 +373,7 @@ baseline은 종류마다 3개다. 단일 시점 baseline은 Wide & Deep, DeepFM,
 | 관측 종료까지 30분 초과로 남은 마지막 활동은 END = 1 | 회의 | 위험은 7.1절 |
 | baseline 구성: 단일 시점 3개(Wide & Deep, DeepFM, DCNv2), history-aware 3개(DIN, DIEN, HyFormer) | 확정 | 2026-12-01 |
 | 행동 task는 단일 시점, END는 단일 시점과 sequence 모두 실험해 비교 | 회의 | 시퀀스 입력 유무에 따른 차이 분석 |
+| 경과 시간(time bucket)은 HyFormer에만 입력, DIN·DIEN은 원래 구조대로 미입력 | 확정 (2026-12-02) | HyFormer는 구조상 시간 입력을 요구하고 DIN·DIEN은 요구하지 않음. END에서 마지막 활동 후 경과 시간 단일 feature의 test AUC는 0.623이므로 결과 해석 시 명시. DIN·DIEN 토큰에 시간 구간을 추가한 실험은 추후 논의 후 필요 시 수행 |
 | 검색 전용 item을 같은 ID 체계에 뒤쪽 번호로 추가 | 데이터 처리 중 결정 | 추천·검색의 같은 item을 같은 번호로. 기존 번호 유지 |
 | `src_inter.item_id = 0`은 결측 | 데이터 처리 중 결정 | 1.4절, 3.3절 |
 | 이벤트 테이블은 기간 분할 없이 전체, 원본 컬럼 모두 포함 | 데이터 처리 중 결정 | 5.1절 |
