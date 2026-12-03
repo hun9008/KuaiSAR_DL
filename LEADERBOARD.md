@@ -1,82 +1,64 @@
-# KuaiSAR CTR Baseline Leaderboard
+# KuaiSAR XTR Leaderboard
 
-현재 여섯 baseline(`Wide & Deep`, `DeepFM`, `DCNv2`, `DIN`, `DIEN`,
-`HyFormer`) 구현을 기준으로 집계한다. 모든 수치는 validation AUC로 선택한 best
-checkpoint의 test 결과이며, AUC는 높을수록, LogLoss는 낮을수록 좋다.
+- Models: Wide & Deep, DeepFM, DCNv2, DIN, DIEN, HyFormer
+- Tasks: Like, Search, Follow, Share, END30
+- Like, Search, Follow, Share: `original`, `sampled_1_10`
+- END30: `original`
+- Eval Metric: A higher Test AUC and a lower Test LogLoss are better.
+- Like test rows: 1,460,572
+- Search test rows: 1,460,572
+- Follow test rows: 1,460,572
+- Share test rows: 1,460,572
+- END30 test rows: 1,458,991
 
-## 결과 포함 기준
+## Original Dataset
 
-- 기준 구현 commit: `13d484c`
-- seed: 42
-- split: global event-time 80/10/10
-- validation/test: 원본 분포
-- primary metric: Test AUC
-- source: `runs/{model}__{task}__{regime}__seed42/metrics.json`
-- 2026-12-02 이후 현재 구현으로 실행한 결과만 포함
+Sort by Test AUC.
 
-2026-12-02 이전에 생성된 결과와 과거 `search_end_30m` 결과는 현재 baseline
-구성 및 END30 정의가 다르므로 제외한다. 해당 과거 `metrics.json`이 `runs/`에
-남아 있더라도 현재 결과로 간주하지 않는다.
+| Rank | Model | Task | Valid AUC | Test AUC | Test LogLoss | Epochs |
+|---:|---|---|---:|---:|---:|---:|
+| 1 | HyFormer | Search | 0.884166 | 0.876662 | 0.021610 | 4 |
+| 2 | DIEN | Search | 0.882341 | 0.873202 | 0.020208 | 4 |
+| 3 | DCNv2 | Search | 0.861861 | 0.854733 | 0.021268 | 4 |
+| 4 | Wide & Deep | Search | 0.857818 | 0.849870 | 0.021284 | 4 |
+| 5 | DeepFM | Search | 0.855184 | 0.849369 | 0.021292 | 4 |
+| 6 | DIN | Search | 0.850090 | 0.836231 | 0.022683 | 4 |
 
-## Member 2: Search
+## Sampled 1:10 Dataset
 
-Test rows는 모든 run에서 1,460,572개다.
+Sort by Test AUC.
 
-### Original
+| Rank | Model | Task | Valid AUC | Test AUC | Test LogLoss | Epochs |
+|---:|---|---|---:|---:|---:|---:|
+| 1 | DIEN | Search | 0.884864 | 0.879550 | 0.110484 | 4 |
+| 2 | HyFormer | Search | 0.869153 | 0.861057 | 0.098489 | 5 |
+| 3 | DIN | Search | 0.869363 | 0.856825 | 0.112695 | 4 |
+| 4 | DCNv2 | Search | 0.857309 | 0.849557 | 0.089579 | 4 |
+| 5 | Wide & Deep | Search | 0.855531 | 0.846292 | 0.090090 | 4 |
+| 6 | DeepFM | Search | 0.853863 | 0.844646 | 0.088377 | 4 |
 
-| 순위 | Model | Valid AUC | Test AUC | Test LogLoss | Epochs | Time (s) |
-|---:|---|---:|---:|---:|---:|---:|
-| **1** | **DCNv2** | **0.861763** | **0.854688** | 0.021280 | 4 | 150.805 |
-| 2 | Wide & Deep | 0.857076 | 0.850070 | **0.021280** | 4 | 714.182 |
-| 3 | DeepFM | 0.855560 | 0.848689 | 0.021315 | 4 | 181.444 |
+## END30 — Original
 
-Wide & Deep의 LogLoss 원값은 `0.0212799758`, DCNv2는 `0.0212802179`로,
-소수점 여섯 자리 표에서는 같지만 Wide & Deep이 근소하게 낮다.
+| Rank | Model | Task | Valid AUC | Test AUC | Test LogLoss | Epochs |
+|---:|---|---|---:|---:|---:|---:|
+| 1 | DCNv2 | END30 | 0.666668 | 0.668047 | 0.245322 | 4 |
+| 2 | DeepFM | END30 | 0.668467 | 0.662240 | 0.243535 | 4 |
+| 3 | Wide & Deep | END30 | 0.665564 | 0.660809 | 0.243245 | 4 |
+| 4 | HyFormer | END30 | 0.557307 | 0.562817 | 1.219076 | 4 |
+| 5 | DIEN | END30 | 0.565817 | 0.552948 | 0.504023 | 4 |
+| 6 | DIN | END30 | 0.535985 | 0.506518 | 0.626607 | 4 |
 
-### Sampled 1:10
+## Best results by task
 
-| 순위 | Model | Valid AUC | Test AUC | Test LogLoss | Epochs | Time (s) |
-|---:|---|---:|---:|---:|---:|---:|
-| **1** | **DCNv2** | **0.857416** | **0.849609** | 0.089732 | 4 | 14.698 |
-| 2 | Wide & Deep | 0.855483 | 0.846415 | **0.089689** | 4 | 67.602 |
-| 3 | DeepFM | 0.853841 | 0.844586 | 0.090538 | 4 | 17.017 |
-
-## Sampling 영향
-
-`sampled_1_10 Test AUC - original Test AUC`이며 음수는 sampling 후 성능
-하락을 뜻한다.
-
-| Model | Search Test AUC Δ | Original 대비 학습 시간 |
-|---|---:|---:|
-| Wide & Deep | **-0.003655** | 9.5% |
-| DeepFM | -0.004103 | 9.4% |
-| DCNv2 | -0.005079 | 9.7% |
-
-세 모델 모두 sampled 학습에서 AUC가 소폭 하락했고 LogLoss는 크게 증가했다.
-이는 sampled train 분포에서 학습한 확률을 원본 validation/test 분포에 별도
-calibration 없이 평가한 결과다. AUC 기준 최고 모델은 두 regime 모두 DCNv2다.
-
-## END30
-
-현재 정의의 `end_30m`에 대해 여섯 모델 모두 아직 유효한 최신 결과가 없다.
-
-| 구분 | Model | 상태 |
+| Task / regime | Best Test AUC | Best Test LogLoss |
 |---|---|---|
-| Non-seq | Wide & Deep | 미실행 |
-| Non-seq | DeepFM | 미실행 |
-| Non-seq | DCNv2 | 미실행 |
-| Seq | DIN | 미실행 |
-| Seq | DIEN | 미실행 |
-| Seq | HyFormer | 미실행 |
-
-END30은 동일한 prediction row와 original split에서 non-seq 세 모델과 seq 세
-모델을 비교한다. 결과가 생성되면 이 절에 Valid AUC, Test AUC, Test LogLoss,
-epoch 및 실행 시간을 추가한다.
-
-## 최종 보고 전 남은 항목
-
-- 현재 `end_30m` 정의로 여섯 baseline 실행
-- Like, Follow, Share 담당자의 최신 결과 병합
-- seed 43, 44 추가 실행 후 3-seed 평균과 표준편차 보고
-- sampled 결과의 probability calibration 또는 prior correction 적용 여부 명시
+| Like / Original |  | |
+| Like / Sampled 1:10 |  |  |
+| Search / Original | HyFormer, 0.876662 | DIEN, 0.020208 |
+| Search / Sampled 1:10 | DIEN, 0.879550 | DeepFM, 0.088377 |
+| Follow / Original | | |
+| Follow / Sampled 1:10 | | |
+| Share / Original | | |
+| Share / Sampled 1:10 | | |
+| END30 Original | DCNv2, 0.668047 | Wide & Deep, 0.243245 |
 
