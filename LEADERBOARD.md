@@ -1,90 +1,82 @@
-# KuaiSAR XTR Leaderboard
+# KuaiSAR CTR Baseline Leaderboard
 
-모든 수치는 validation AUC로 선택한 best checkpoint의 test 결과다. AUC는 높을수록,
-LogLoss는 낮을수록 좋다. 현재 등록된 결과는 seed 42 단일 실행이며, 최종 보고용
-평균과 표준편차는 seed 42/43/44가 모두 완료된 뒤 추가한다.
+현재 여섯 baseline(`Wide & Deep`, `DeepFM`, `DCNv2`, `DIN`, `DIEN`,
+`HyFormer`) 구현을 기준으로 집계한다. 모든 수치는 validation AUC로 선택한 best
+checkpoint의 test 결과이며, AUC는 높을수록, LogLoss는 낮을수록 좋다.
 
-## 담당별 진행 현황
+## 결과 포함 기준
 
-| 담당 | Task pair | 상태 | 현재 최고 Test AUC |
-|---|---|---|---|
-| Member 1 | Like / Like END30 | 미등록 | - |
-| Member 2 | Search / Search END30 | **완료 (16/16)** | Search 0.854329 / Search END30 0.718563 |
-| Member 3 | Follow / Follow END30 | 미등록 | - |
-| Member 4 | Share / Share END30 | 미등록 | - |
+- 기준 구현 commit: `13d484c`
+- seed: 42
+- split: global event-time 80/10/10
+- validation/test: 원본 분포
+- primary metric: Test AUC
+- source: `runs/{model}__{task}__{regime}__seed42/metrics.json`
+- 2026-12-02 이후 현재 구현으로 실행한 결과만 포함
+
+2026-12-02 이전에 생성된 결과와 과거 `search_end_30m` 결과는 현재 baseline
+구성 및 END30 정의가 다르므로 제외한다. 해당 과거 `metrics.json`이 `runs/`에
+남아 있더라도 현재 결과로 간주하지 않는다.
 
 ## Member 2: Search
 
-Test rows: 1,460,572. Search의 최고 결과는 original 데이터의 DCNv2다.
+Test rows는 모든 run에서 1,460,572개다.
 
 ### Original
 
 | 순위 | Model | Valid AUC | Test AUC | Test LogLoss | Epochs | Time (s) |
 |---:|---|---:|---:|---:|---:|---:|
-| **1** | **DCNv2** | 0.863176 | **0.854329** | **0.021050** | 4 | 251.184 |
-| 2 | DeepFM | 0.855980 | 0.848212 | 0.021348 | 4 | 337.470 |
-| 3 | FieldTransformer | 0.853341 | 0.846653 | 0.021375 | 4 | 195.237 |
-| 4 | LightGCN | 0.613019 | 0.573664 | 0.660509 | 10 | 109.192 |
+| **1** | **DCNv2** | **0.861763** | **0.854688** | 0.021280 | 4 | 150.805 |
+| 2 | Wide & Deep | 0.857076 | 0.850070 | **0.021280** | 4 | 714.182 |
+| 3 | DeepFM | 0.855560 | 0.848689 | 0.021315 | 4 | 181.444 |
+
+Wide & Deep의 LogLoss 원값은 `0.0212799758`, DCNv2는 `0.0212802179`로,
+소수점 여섯 자리 표에서는 같지만 Wide & Deep이 근소하게 낮다.
 
 ### Sampled 1:10
 
 | 순위 | Model | Valid AUC | Test AUC | Test LogLoss | Epochs | Time (s) |
 |---:|---|---:|---:|---:|---:|---:|
-| **1** | **DCNv2** | 0.842004 | **0.833547** | 0.037934 | 5 | 20.269 |
-| 2 | DeepFM | 0.512336 | 0.530516 | **0.034159** | 4 | 29.976 |
-| 3 | LightGCN | 0.495254 | 0.492879 | 0.693147 | 4 | 9.661 |
-| 4 | FieldTransformer | 0.478863 | 0.480933 | 0.047922 | 6 | 25.073 |
-
-## Member 2: Search END30
-
-`search=1`인 이벤트만 모집단으로 하며 test rows는 5,246이다. Search END30의 최고
-결과도 original 데이터의 DCNv2다.
-
-### Original
-
-| 순위 | Model | Valid AUC | Test AUC | Test LogLoss | Epochs | Time (s) |
-|---:|---|---:|---:|---:|---:|---:|
-| **1** | **DCNv2** | 0.739069 | **0.718563** | **0.455824** | 4 | 145.928 |
-| 2 | DeepFM | 0.721317 | 0.711925 | 0.464822 | 4 | 138.831 |
-| 3 | FieldTransformer | 0.729148 | 0.697741 | 0.472214 | 4 | 166.522 |
-| 4 | LightGCN | 0.511026 | 0.502692 | 0.693102 | 10 | 52.918 |
-
-### Sampled 1:10
-
-| 순위 | Model | Valid AUC | Test AUC | Test LogLoss | Epochs | Time (s) |
-|---:|---|---:|---:|---:|---:|---:|
-| **1** | **DCNv2** | 0.735863 | **0.713523** | **0.462332** | 9 | 36.935 |
-| 2 | DeepFM | 0.644839 | 0.656433 | 0.496778 | 8 | 17.908 |
-| 3 | FieldTransformer | 0.594046 | 0.583159 | 0.547523 | 10 | 32.146 |
-| 4 | LightGCN | 0.502402 | 0.499327 | 0.693145 | 4 | 3.430 |
+| **1** | **DCNv2** | **0.857416** | **0.849609** | 0.089732 | 4 | 14.698 |
+| 2 | Wide & Deep | 0.855483 | 0.846415 | **0.089689** | 4 | 67.602 |
+| 3 | DeepFM | 0.853841 | 0.844586 | 0.090538 | 4 | 17.017 |
 
 ## Sampling 영향
 
-아래 값은 `sampled_1_10 Test AUC - original Test AUC`다. 음수는 sampling 후 성능
+`sampled_1_10 Test AUC - original Test AUC`이며 음수는 sampling 후 성능
 하락을 뜻한다.
 
-| Model | Search ΔAUC | Search END30 ΔAUC |
+| Model | Search Test AUC Δ | Original 대비 학습 시간 |
 |---|---:|---:|
-| LightGCN | -0.080784 | -0.003365 |
-| DeepFM | -0.317696 | -0.055492 |
-| DCNv2 | **-0.020781** | **-0.005040** |
-| FieldTransformer | -0.365720 | -0.114582 |
+| Wide & Deep | **-0.003655** | 9.5% |
+| DeepFM | -0.004103 | 9.4% |
+| DCNv2 | -0.005079 | 9.7% |
 
-현재 seed 42에서는 두 task 모두 original regime이 우세했다. DCNv2는 sampling 후에도
-가장 높은 AUC를 유지했고 성능 하락 폭도 context baseline 중 가장 작았다. Search
-positive가 전체 노출의 약 0.4%이므로 1:10 sampling은 학습 분포를 크게 바꾸며,
-validation/test를 원본 분포로 평가할 때 특히 DeepFM과 FieldTransformer의 AUC 하락이 컸다.
+세 모델 모두 sampled 학습에서 AUC가 소폭 하락했고 LogLoss는 크게 증가했다.
+이는 sampled train 분포에서 학습한 확률을 원본 validation/test 분포에 별도
+calibration 없이 평가한 결과다. AUC 기준 최고 모델은 두 regime 모두 DCNv2다.
 
-LightGCN은 두 task 모두 train Search graph 47,288 edges를 공유한다. END30 label은
-graph 구성에 사용하지 않았다.
+## END30
 
-## 재현 정보
+현재 정의의 `end_30m`에 대해 여섯 모델 모두 아직 유효한 최신 결과가 없다.
 
-- Seed: 42
-- Split: global event-time 80/10/10
-- Regimes: original, train-negative sampled 1:10
-- Selection: best validation AUC
-- Test metrics: AUC, LogLoss
-- Source: `runs/{model}__{task}__{regime}__seed42/metrics.json`
-- Result commit 기준: 실험 산출물의 각 `config.json` 및 `metrics.json` 참조
+| 구분 | Model | 상태 |
+|---|---|---|
+| Non-seq | Wide & Deep | 미실행 |
+| Non-seq | DeepFM | 미실행 |
+| Non-seq | DCNv2 | 미실행 |
+| Seq | DIN | 미실행 |
+| Seq | DIEN | 미실행 |
+| Seq | HyFormer | 미실행 |
+
+END30은 동일한 prediction row와 original split에서 non-seq 세 모델과 seq 세
+모델을 비교한다. 결과가 생성되면 이 절에 Valid AUC, Test AUC, Test LogLoss,
+epoch 및 실행 시간을 추가한다.
+
+## 최종 보고 전 남은 항목
+
+- 현재 `end_30m` 정의로 여섯 baseline 실행
+- Like, Follow, Share 담당자의 최신 결과 병합
+- seed 43, 44 추가 실행 후 3-seed 평균과 표준편차 보고
+- sampled 결과의 probability calibration 또는 prior correction 적용 여부 명시
 

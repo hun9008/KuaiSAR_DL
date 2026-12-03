@@ -147,25 +147,31 @@ python scripts/run_experiment.py \
 ## 5. 4인 분할 실행
 
 각 담당자는 행동 task 하나를 맡는다.
-행동 task config는 Wide & Deep, DeepFM, DCNv2를 original/sampled 조건에서 실행한다(`3 × 2 = 6 runs`).
+Search config는 여섯 baseline을 original/sampled 조건에서 실행한다(`6 × 2 = 12 runs`).
+Search 실행은 이어서 여섯 baseline의 END30 original도 실행하므로 총 18 runs이며,
+기존 결과가 있어도 항상 처음부터 다시 학습한다. 그 외 행동 task config는 Wide &
+Deep, DeepFM, DCNv2를 original/sampled 조건에서 실행한다(`3 × 2 = 6 runs`).
 Share task의 원본 컬럼명과 내부 key는 `forward`다.
 
 | 담당 | 담당 Task | 실행 명령 |
 |---|---|---|
 | Member 1 | Like (`like`) | `CUDA_VISIBLE_DEVICES=0 ./run.sh member1 --device cuda:0 --resume` |
-| Member 2 | Search (`search`) | `CUDA_VISIBLE_DEVICES=1 ./run.sh member2 --device cuda:0 --resume` |
+| Member 2 | Search (`search`) + END30 | `CUDA_VISIBLE_DEVICES=1 ./run.sh member2 --device cuda:0` |
 | Member 3 | Follow (`follow`) | `CUDA_VISIBLE_DEVICES=2 ./run.sh member3 --device cuda:0 --resume` |
 | Member 4 | Share (`forward`) | `CUDA_VISIBLE_DEVICES=3 ./run.sh member4 --device cuda:0 --resume` |
 
 END 30은 아래 명령으로 실행한다. `configs/end_30m.json`에 따라 단일 시점 baseline(Wide & Deep, DeepFM, DCNv2)과 history-aware baseline(DIN, DIEN, HyFormer)을 모두 `original` 조건에서 돌린다. 세 history-aware 모델은 같은 timestamp-safe loader를 사용한다. DIN/DIEN은 추천·검색 이력을 시간순으로 합친 입력을 받고, HyFormer는 동일 이력을 추천/검색 domain으로 나누어 받는다. DIEN 학습에서는 실제 다음 item과 다른 train item을 뽑아 auxiliary loss를 함께 계산한다.
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 ./run.sh end30 --device cuda:0 --resume
+CUDA_VISIBLE_DEVICES=0 ./run.sh end30 --device cuda:0
 ```
 
 baseline별 담당 분할은 없다.
 
-`--resume`은 이미 `metrics.json`이 있는 run을 건너뛴다. 공유 스토리지에서는 각자 별도 branch/worktree를 쓰고 `runs/`는 Git에 올리지 않는다. 완료 후 결과만 집계한다.
+`member2`/`search`와 `end30` 명령은 기존 `metrics.json`과 관계없이 항상 다시
+실행한다. 이 명령에 `--resume`을 전달해도 안전하게 무시한다. 나머지 담당 명령의
+`--resume`은 이미 `metrics.json`이 있는 run을 건너뛴다. 공유 스토리지에서는 각자
+별도 branch/worktree를 쓰고 `runs/`는 Git에 올리지 않는다. 완료 후 결과만 집계한다.
 
 학습 전 task matrix와 conda 실행기만 확인하려면 다음을 실행한다.
 

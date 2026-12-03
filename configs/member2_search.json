@@ -1,5 +1,5 @@
 {
-  "models": ["wide_deep", "deepfm", "dcnv2"], "tasks": ["search"],
+  "models": ["wide_deep", "deepfm", "dcnv2", "din", "dien", "hyformer"], "tasks": ["search"],
   "regimes": ["original", "sampled_1_10"], "data_dir": "data/processed", "output_dir": "runs",
   "seed": 42, "batch_size": 4096, "epochs": 10, "patience": 3, "learning_rate": 0.001,
   "weight_decay": 0.000001, "embedding_dim": 32,
