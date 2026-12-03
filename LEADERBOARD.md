@@ -23,6 +23,9 @@ Sort by Test AUC.
 | 4 | Wide & Deep | Search | 0.857818 | 0.849870 | 0.021284 | 4 |
 | 5 | DeepFM | Search | 0.855184 | 0.849369 | 0.021292 | 4 |
 | 6 | DIN | Search | 0.850090 | 0.836231 | 0.022683 | 4 |
+| 1 | DCNv2 | Share | 0.836723 | 0.839033 | 0.015662 | 4 |
+| 2 | Wide & Deep | Share | 0.832824 | 0.833055 | 0.015803 | 4 |
+| 3 | DeepFM | Share | 0.831343 | 0.831710 | 0.015789 | 4 |
 
 ## Sampled 1:10 Dataset
 
@@ -36,6 +39,9 @@ Sort by Test AUC.
 | 4 | DCNv2 | Search | 0.857309 | 0.849557 | 0.089579 | 4 |
 | 5 | Wide & Deep | Search | 0.855531 | 0.846292 | 0.090090 | 4 |
 | 6 | DeepFM | Search | 0.853863 | 0.844646 | 0.088377 | 4 |
+| 1 | DCNv2 | Share | 0.838922 | 0.840272 | 0.077974 | 4 |
+| 2 | Wide & Deep | Share | 0.836198 | 0.834961 | 0.097239 | 4 |
+| 3 | DeepFM | Share | 0.833017 | 0.832261 | 0.078411 | 4 |
 
 ## END30 — Original
 
@@ -58,7 +64,7 @@ Sort by Test AUC.
 | Search / Sampled 1:10 | DIEN, 0.879550 | DeepFM, 0.088377 |
 | Follow / Original | | |
 | Follow / Sampled 1:10 | | |
-| Share / Original | | |
-| Share / Sampled 1:10 | | |
+| Share / Original | DCNv2, 0.839033 | DCNv2, 0.015662 |
+| Share / Sampled 1:10 | DCNv2, 0.840272 | DCNv2, 0.077974 |
 | END30 Original | DCNv2, 0.668047 | Wide & Deep, 0.243245 |
 
