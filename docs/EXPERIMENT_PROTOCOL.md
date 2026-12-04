@@ -16,6 +16,7 @@
 
 | Task | Positive |
 |---|---|
+| click | `rec_inter.click > 0` |
 | like | `rec_inter.like > 0` |
 | search | `rec_inter.search > 0` |
 | follow | `rec_inter.follow > 0` |

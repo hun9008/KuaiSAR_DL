@@ -68,7 +68,7 @@ def prepare_dataset(
     Expected raw files are ``rec_inter.csv``, ``src_inter.csv``,
     ``user_features.csv`` and ``item_features.csv``.
 
-    Every ``rec_inter`` exposure is a prediction row with four action labels and
+    Every ``rec_inter`` exposure is a prediction row with five action labels and
     one ``end_30m`` label. Activity events are recommendation blocks (distinct
     ``(user_id, timestamp)``) and search sessions (distinct
     ``(user_id, search_session_id)``). ``end_30m`` is 1 when the user's next
@@ -331,7 +331,7 @@ def prepare_dataset(
     keyword_max = con.execute("SELECT max(list_max(keyword)) FROM search_events").fetchone()[0]
     observation_end = datetime.fromtimestamp(observation_end_ts / 1000, tz=_RAW_TZ)
     manifest = {
-        "version": 4, "features": CATEGORICAL_FEATURES, "vocab_sizes": vocab_sizes,
+        "version": 5, "features": CATEGORICAL_FEATURES, "vocab_sizes": vocab_sizes,
         "tasks": list(TASKS), "action_tasks": list(ACTION_TASKS),
         "metadata_columns": {EVENT_TS_COLUMN: "exposure time in ms (rec_inter.timestamp); history cut point, not a feature"},
         "end_definition": {

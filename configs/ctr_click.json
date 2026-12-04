@@ -1,0 +1,8 @@
+{
+  "models": ["wide_deep", "deepfm", "dcnv2", "din", "dien", "hyformer"],
+  "tasks": ["click"], "regimes": ["original"], "seeds": [42, 43, 44],
+  "data_dir": "data/processed", "output_dir": "runs",
+  "batch_size": 4096, "epochs": 10, "patience": 3, "learning_rate": 0.001,
+  "weight_decay": 0.000001, "embedding_dim": 32,
+  "hidden_dims": [256, 128], "num_workers": 2, "device": "auto"
+}

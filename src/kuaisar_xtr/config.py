@@ -29,6 +29,7 @@ class ExperimentConfig:
     num_workers: int = 2
     device: str = "auto"
     max_train_steps: int | None = None
+    eval_steps: int | None = None
 
     @classmethod
     def from_json(cls, path: str | Path) -> "ExperimentConfig":

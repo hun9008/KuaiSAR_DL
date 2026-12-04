@@ -13,7 +13,7 @@ else
 fi
 
 if [[ $# -lt 1 ]]; then
-  echo "Usage: $0 {download|prepare|member1|member2|search|member3|member4|end30|aggregate} [args...]" >&2
+  echo "Usage: $0 {download|prepare|ctr|member1|member2|search|member3|member4|end30|aggregate} [args...]" >&2
   exit 2
 fi
 
@@ -35,6 +35,7 @@ done
 case "$command_name" in
   download) scripts/download_data.sh "$@" ;;
   prepare) "$python_bin" scripts/prepare_data.py "$@" ;;
+  ctr) "$python_bin" scripts/run_assignment.py --config configs/ctr_click.json "$@" ;;
   member1) "$python_bin" scripts/run_assignment.py --config configs/member1_like.json "$@" ;;
   member2|search)
     if (( resume_removed )); then

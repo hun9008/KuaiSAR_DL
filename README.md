@@ -15,6 +15,7 @@ KuaiSAR의 추천 노출 로그에서 CTR을 넘어 5개 XTR 태스크(행동 4�
 
 | Task | key | 정의 | baseline |
 |---|---|---|---|
+| CTR | `click` | 이 추천 노출에서 암묵적 click feedback이 발생하는가 | 단일 시점 + sequence |
 | Like | `like` | 이 노출에서 좋아요를 누르는가 | 단일 시점 |
 | Search | `search` | 이 노출을 보다가 돋보기로 검색을 시작하는가 | 단일 시점 |
 | Follow | `follow` | 이 노출의 작성자를 팔로우하는가 | 단일 시점 |
@@ -39,7 +40,7 @@ KuaiSAR 원본에서는 Share 컬럼명이 `forward`이므로 코드와 설정�
 
 | 축 | 조건 |
 |---|---|
-| Task | `like`, `search`, `follow`, `forward`, `end_30m` |
+| Task | `click`, `like`, `search`, `follow`, `forward`, `end_30m` |
 | Dataset regime | `original`, `sampled_1_10` (END는 `original`만) |
 | Model | 단일 시점: Wide & Deep, DeepFM, DCNv2 / history-aware: DIN, DIEN, HyFormer |
 | Loss | BCEWithLogitsLoss (DIEN은 next-behaviour auxiliary loss 추가) |
@@ -110,7 +111,7 @@ data/raw/KuaiSAR_v2/
 data/processed/
 ├── manifest.json                 # split, label 비율, vocab, sampling, END 정의, 이벤트 테이블 스키마
 ├── original/
-│   ├── train.parquet            # feature 12개 + label 5개 + event_ts
+│   ├── train.parquet            # feature 12개 + label 6개 + event_ts
 │   ├── valid.parquet
 │   └── test.parquet
 ├── sampled_1_10/
@@ -145,6 +146,12 @@ python scripts/run_experiment.py \
 빠른 동작 확인은 `--max-train-steps 2`를 추가한다.
 
 ## 5. 4인 분할 실행
+
+CTR은 여섯 모델을 `original`, learning rate 0.001, seed 42/43/44로 실행한다.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 ./run.sh ctr --device cuda:0
+```
 
 각 담당자는 행동 task 하나를 맡는다.
 Search config는 여섯 baseline을 original/sampled 조건에서 실행한다(`6 × 2 = 12 runs`).

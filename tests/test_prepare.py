@@ -80,14 +80,15 @@ def test_prepare_dataset_end_to_end(tmp_path: Path) -> None:
     assert (output / "original/train.parquet").exists()
     assert (output / "sampled_1_10/like/train.parquet").exists()
     assert (output / "sampled_1_10/end_30m/train.parquet").exists()
-    assert manifest["version"] == 4
+    assert manifest["version"] == 5
     assert manifest["id_mapping"]["hash_collisions"] is False
     assert manifest["sampling"]["train_only"] is True
-    assert manifest["tasks"] == ["like", "search", "follow", "forward", "end_30m"]
+    assert manifest["tasks"] == ["click", "like", "search", "follow", "forward", "end_30m"]
     original = pd.read_parquet(output / "original/train.parquet")
     assert list(original.columns) == manifest["features"] + manifest["tasks"] + ["event_ts"]
     assert original["user_id"].between(1, 4).all()
     assert original["item_id"].between(1, 12).all()
+    assert set(original["click"].unique()) <= {0, 1}
     assert original["end_30m"].dropna().nunique() == 2
     sampled = pd.read_parquet(output / "sampled_1_10/like/train.parquet")
     positives = int(sampled["like"].sum())

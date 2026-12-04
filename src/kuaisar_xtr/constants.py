@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-ACTION_TASKS = ("like", "search", "follow", "forward")
+ACTION_TASKS = ("click", "like", "search", "follow", "forward")
 END_TASK = "end_30m"
 TASKS = {**{task: task for task in ACTION_TASKS}, END_TASK: END_TASK}
 

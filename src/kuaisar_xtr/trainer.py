@@ -116,6 +116,8 @@ def evaluate(
 
 
 def run_experiment(config: ExperimentConfig) -> dict:
+    if config.eval_steps is not None and config.eval_steps <= 0:
+        raise ValueError("eval_steps must be positive")
     set_seed(config.seed)
     features, vocab_sizes = load_data_spec(config.data_dir)
     feature_index = {name: index for index, name in enumerate(features)}
@@ -224,13 +226,55 @@ def run_experiment(config: ExperimentConfig) -> dict:
     optimizer = torch.optim.AdamW(model.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay)
     criterion = nn.BCEWithLogitsLoss()
     best_auc, stale, history = -float("inf"), 0, []
+    best_epoch, best_epoch_step, best_step, global_step = None, None, None, 0
     started = time.time()
     checkpoint = run_dir / "best.pt"
 
+    def validate(epoch: int, step: int, total_loss: float, total_rows: int) -> None:
+        nonlocal best_auc, best_epoch, best_epoch_step, best_step
+        valid = evaluate(model, loaders["valid"], device, model_name, feature_index)
+        record = {
+            "epoch": epoch,
+            "step": step,
+            "global_step": global_step,
+            "train_rows": total_rows,
+            "train_loss": total_loss / max(total_rows, 1),
+            **{f"valid_{key}": value for key, value in valid.items()},
+        }
+        history.append(record)
+        atomic_json_dump(history, run_dir / "history.json")
+        print(
+            f"[VALID epoch={epoch}/{config.epochs} step={step} "
+            f"global_step={global_step}] model={config.model} task={config.task} "
+            f"regime={config.regime} train_loss={record['train_loss']:.6f} "
+            f"valid_auc={valid['auc']} valid_logloss={valid['logloss']}",
+            flush=True,
+        )
+        score = valid["auc"] if valid["auc"] is not None else -float("inf")
+        if score > best_auc:
+            best_auc = score
+            best_epoch, best_epoch_step, best_step = epoch, step, global_step
+            torch.save(
+                {
+                    "model": model.state_dict(),
+                    "config": config.to_dict(),
+                    "features": features,
+                    "vocab_sizes": vocab_sizes,
+                    "epoch": epoch,
+                    "step": step,
+                    "global_step": global_step,
+                },
+                checkpoint,
+            )
+    epochs_ran = 0
     for epoch in range(1, config.epochs + 1):
+        epochs_ran = epoch
+        best_auc_before_epoch = best_auc
         datasets["train"].set_epoch(epoch)
         model.train()
         total_loss, total_rows = 0.0, 0
+        last_eval_step = 0
+        step = 0
         for step, (batch, y) in enumerate(loaders["train"], start=1):
             y = y.to(device, non_blocking=True)
             if isinstance(batch, SequenceBatch):
@@ -246,28 +290,23 @@ def run_experiment(config: ExperimentConfig) -> dict:
                 loss = criterion(logits, y)
             loss.backward()
             optimizer.step()
+            global_step += 1
             total_loss += float(loss.item()) * y.numel()
             total_rows += y.numel()
+            if config.eval_steps and global_step % config.eval_steps == 0:
+                validate(epoch, step, total_loss, total_rows)
+                last_eval_step = step
+                model.train()
             if config.max_train_steps and step >= config.max_train_steps:
                 break
-        valid = evaluate(model, loaders["valid"], device, model_name, feature_index)
-        record = {"epoch": epoch, "train_rows": total_rows, "train_loss": total_loss / max(total_rows, 1), **{f"valid_{k}": v for k, v in valid.items()}}
-        history.append(record)
-        atomic_json_dump(history, run_dir / "history.json")
-        print(
-            f"[EPOCH {epoch}/{config.epochs}] model={config.model} task={config.task} "
-            f"regime={config.regime} train_loss={record['train_loss']:.6f} "
-            f"valid_auc={valid['auc']} valid_logloss={valid['logloss']}",
-            flush=True,
-        )
-        score = valid["auc"] if valid["auc"] is not None else -float("inf")
-        if score > best_auc:
-            best_auc, stale = score, 0
-            torch.save({"model": model.state_dict(), "config": config.to_dict(), "features": features, "vocab_sizes": vocab_sizes}, checkpoint)
+        if step != last_eval_step:
+            validate(epoch, step, total_loss, total_rows)
+        if best_auc > best_auc_before_epoch:
+            stale = 0
         else:
             stale += 1
-            if stale >= config.patience:
-                break
+        if stale >= config.patience:
+            break
     if not checkpoint.exists():
         torch.save({"model": model.state_dict(), "config": config.to_dict(), "features": features, "vocab_sizes": vocab_sizes}, checkpoint)
     payload = torch.load(checkpoint, map_location=device, weights_only=False)
@@ -276,7 +315,10 @@ def run_experiment(config: ExperimentConfig) -> dict:
     result = {
         "run_name": run_name, "model": config.model, "task": config.task, "regime": config.regime,
         "seed": config.seed, "best_valid_auc": None if best_auc == -float("inf") else best_auc,
-        **{f"test_{k}": v for k, v in test.items()}, "epochs_ran": len(history),
+        "best_epoch": best_epoch, "best_epoch_step": best_epoch_step,
+        "best_step": best_step,
+        **{f"test_{k}": v for k, v in test.items()}, "epochs_ran": epochs_ran,
+        "validation_checks": len(history),
         "elapsed_seconds": round(time.time() - started, 3),
     }
     atomic_json_dump(result, run_dir / "metrics.json")
