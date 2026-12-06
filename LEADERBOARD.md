@@ -4,6 +4,7 @@
 - Tasks: Like, Search, Follow, Share, END30
 - Like, Search, Follow, Share: `original`, `sampled_1_10`
 - END30: `original`
+- Original results: mean over seeds 42, 43, 44 (`lr=0.001`, `eval_steps=500`)
 - Eval Metric: A higher Test AUC and a lower Test LogLoss are better.
 - Like test rows: 1,460,572
 - Search test rows: 1,460,572
@@ -17,15 +18,30 @@ Sort by Test AUC.
 
 | Rank | Model | Task | Valid AUC | Test AUC | Test LogLoss | Epochs |
 |---:|---|---|---:|---:|---:|---:|
-| 1 | HyFormer | Search | 0.884166 | 0.876662 | 0.021610 | 4 |
-| 2 | DIEN | Search | 0.882341 | 0.873202 | 0.020208 | 4 |
-| 3 | DCNv2 | Search | 0.861861 | 0.854733 | 0.021268 | 4 |
-| 4 | Wide & Deep | Search | 0.857818 | 0.849870 | 0.021284 | 4 |
-| 5 | DeepFM | Search | 0.855184 | 0.849369 | 0.021292 | 4 |
-| 6 | DIN | Search | 0.850090 | 0.836231 | 0.022683 | 4 |
-| 1 | DCNv2 | Share | 0.836723 | 0.839033 | 0.015662 | 4 |
-| 2 | Wide & Deep | Share | 0.832824 | 0.833055 | 0.015803 | 4 |
-| 3 | DeepFM | Share | 0.831343 | 0.831710 | 0.015789 | 4 |
+| 1 | HyFormer | Like | 0.908914 | 0.908998 | 0.089469 | 4 |
+| 2 | DIEN | Like | 0.906204 | 0.906643 | 0.089119 | 4 |
+| 3 | DIN | Like | 0.904233 | 0.904423 | 0.090011 | 4 |
+| 4 | DCNv2 | Like | 0.897056 | 0.896379 | 0.094432 | 4 |
+| 5 | DeepFM | Like | 0.894361 | 0.893111 | 0.095501 | 4 |
+| 6 | Wide & Deep | Like | 0.893873 | 0.892996 | 0.095863 | 4 |
+| 1 | DIEN | Search | 0.884622 | 0.877114 | 0.020032 | 4 |
+| 2 | HyFormer | Search | 0.885402 | 0.877050 | 0.021186 | 4 |
+| 3 | DCNv2 | Search | 0.861548 | 0.855144 | 0.021090 | 4 |
+| 4 | Wide & Deep | Search | 0.857101 | 0.851147 | 0.021498 | 4 |
+| 5 | DeepFM | Search | 0.854623 | 0.847837 | 0.021265 | 4 |
+| 6 | DIN | Search | 0.856638 | 0.847058 | 0.021503 | 4 |
+| 1 | HyFormer | Follow | 0.892147 | 0.900932 | 0.021751 | 4 |
+| 2 | DIEN | Follow | 0.888557 | 0.896328 | 0.021077 | 4 |
+| 3 | DIN | Follow | 0.880134 | 0.888721 | 0.021547 | 4 |
+| 4 | DCNv2 | Follow | 0.867961 | 0.875707 | 0.022612 | 4 |
+| 5 | Wide & Deep | Follow | 0.865093 | 0.873476 | 0.022743 | 4 |
+| 6 | DeepFM | Follow | 0.864480 | 0.871436 | 0.022885 | 4 |
+| 1 | HyFormer | Share | 0.849512 | 0.849393 | 0.015412 | 4 |
+| 2 | DIEN | Share | 0.847999 | 0.846187 | 0.015341 | 4 |
+| 3 | DIN | Share | 0.841229 | 0.840724 | 0.015448 | 4 |
+| 4 | DCNv2 | Share | 0.834587 | 0.838549 | 0.015723 | 4 |
+| 5 | Wide & Deep | Share | 0.831488 | 0.836078 | 0.015760 | 4 |
+| 6 | DeepFM | Share | 0.826753 | 0.831320 | 0.015916 | 4.33 |
 
 ## Sampled 1:10 Dataset
 
@@ -47,24 +63,24 @@ Sort by Test AUC.
 
 | Rank | Model | Task | Valid AUC | Test AUC | Test LogLoss | Epochs |
 |---:|---|---|---:|---:|---:|---:|
-| 1 | DCNv2 | END30 | 0.666668 | 0.668047 | 0.245322 | 4 |
-| 2 | DeepFM | END30 | 0.668467 | 0.662240 | 0.243535 | 4 |
-| 3 | Wide & Deep | END30 | 0.665564 | 0.660809 | 0.243245 | 4 |
-| 4 | HyFormer | END30 | 0.557307 | 0.562817 | 1.219076 | 4 |
-| 5 | DIEN | END30 | 0.565817 | 0.552948 | 0.504023 | 4 |
-| 6 | DIN | END30 | 0.535985 | 0.506518 | 0.626607 | 4 |
+| 1 | DCNv2 | END30 | 0.673493 | 0.668779 | 0.237156 | 4 |
+| 2 | Wide & Deep | END30 | 0.669689 | 0.664199 | 0.237717 | 4 |
+| 3 | DeepFM | END30 | 0.671271 | 0.661540 | 0.240402 | 4 |
+| 4 | HyFormer | END30 | 0.649604 | 0.654617 | 0.320682 | 4 |
+| 5 | DIEN | END30 | 0.648796 | 0.640312 | 0.245845 | 4 |
+| 6 | DIN | END30 | 0.603400 | 0.604108 | 0.276791 | 4 |
 
 ## Best results by task
 
 | Task / regime | Best Test AUC | Best Test LogLoss |
 |---|---|---|
-| Like / Original |  | |
+| Like / Original | HyFormer, 0.908998 | DIEN, 0.089119 |
 | Like / Sampled 1:10 |  |  |
-| Search / Original | HyFormer, 0.876662 | DIEN, 0.020208 |
+| Search / Original | DIEN, 0.877114 | DIEN, 0.020032 |
 | Search / Sampled 1:10 | DIEN, 0.879550 | DeepFM, 0.088377 |
-| Follow / Original | | |
+| Follow / Original | HyFormer, 0.900932 | DIEN, 0.021077 |
 | Follow / Sampled 1:10 | | |
-| Share / Original | DCNv2, 0.839033 | DCNv2, 0.015662 |
+| Share / Original | HyFormer, 0.849393 | DIEN, 0.015341 |
 | Share / Sampled 1:10 | DCNv2, 0.840272 | DCNv2, 0.077974 |
-| END30 Original | DCNv2, 0.668047 | Wide & Deep, 0.243245 |
+| END30 Original | DCNv2, 0.668779 | DCNv2, 0.237156 |
 
