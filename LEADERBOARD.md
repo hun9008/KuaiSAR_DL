@@ -55,6 +55,12 @@ Sort by Test AUC.
 | 4 | DCNv2 | Search | 0.857309 | 0.849557 | 0.089579 | 4 |
 | 5 | Wide & Deep | Search | 0.855531 | 0.846292 | 0.090090 | 4 |
 | 6 | DeepFM | Search | 0.853863 | 0.844646 | 0.088377 | 4 |
+| 1 | DIEN | Follow | 0.891459 | 0.897505 | 0.077479 | 4 |
+| 2 | DIN | Follow | 0.884340 | 0.890595 | 0.099245 | 4 |
+| 3 | HyFormer | Follow | 0.864273 | 0.880071 | 0.047593 | 5 |
+| 4 | DCNv2 | Follow | 0.871705 | 0.877724 | 0.086666 | 4 |
+| 5 | DeepFM | Follow | 0.868256 | 0.875949 | 0.084151 | 4 |
+| 6 | Wide & Deep | Follow | 0.868831 | 0.875145 | 0.084317 | 4 |
 | 1 | DCNv2 | Share | 0.838922 | 0.840272 | 0.077974 | 4 |
 | 2 | Wide & Deep | Share | 0.836198 | 0.834961 | 0.097239 | 4 |
 | 3 | DeepFM | Share | 0.833017 | 0.832261 | 0.078411 | 4 |
@@ -79,7 +85,7 @@ Sort by Test AUC.
 | Search / Original | DIEN, 0.877114 | DIEN, 0.020032 |
 | Search / Sampled 1:10 | DIEN, 0.879550 | DeepFM, 0.088377 |
 | Follow / Original | HyFormer, 0.900932 | DIEN, 0.021077 |
-| Follow / Sampled 1:10 | | |
+| Follow / Sampled 1:10 | DIEN, 0.897505 | HyFormer, 0.047593 |
 | Share / Original | HyFormer, 0.849393 | DIEN, 0.015341 |
 | Share / Sampled 1:10 | DCNv2, 0.840272 | DCNv2, 0.077974 |
 | END30 Original | DCNv2, 0.668779 | DCNv2, 0.237156 |
