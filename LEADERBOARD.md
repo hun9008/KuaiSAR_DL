@@ -49,6 +49,12 @@ Sort by Test AUC.
 
 | Rank | Model | Task | Valid AUC | Test AUC | Test LogLoss | Epochs |
 |---:|---|---|---:|---:|---:|---:|
+| 1 | HyFormer | Like | 0.908676 | 0.908980 | 0.106162 | 4 |
+| 2 | DIEN | Like | 0.907706 | 0.907700 | 0.096655 | 4 |
+| 3 | DIN | Like | 0.905559 | 0.905626 | 0.109120 | 4 |
+| 4 | DCNv2 | Like | 0.897318 | 0.896694 | 0.123602 | 4 |
+| 5 | Wide & Deep | Like | 0.893925 | 0.892898 | 0.119375 | 4 |
+| 6 | DeepFM | Like | 0.893960 | 0.892396 | 0.123757 | 4 |
 | 1 | DIEN | Search | 0.884864 | 0.879550 | 0.110484 | 4 |
 | 2 | HyFormer | Search | 0.869153 | 0.861057 | 0.098489 | 5 |
 | 3 | DIN | Search | 0.869363 | 0.856825 | 0.112695 | 4 |
@@ -81,7 +87,7 @@ Sort by Test AUC.
 | Task / regime | Best Test AUC | Best Test LogLoss |
 |---|---|---|
 | Like / Original | HyFormer, 0.908998 | DIEN, 0.089119 |
-| Like / Sampled 1:10 |  |  |
+| Like / Sampled 1:10 | HyFormer, 0.908980 | DIEN, 0.096655 |
 | Search / Original | DIEN, 0.877114 | DIEN, 0.020032 |
 | Search / Sampled 1:10 | DIEN, 0.879550 | DeepFM, 0.088377 |
 | Follow / Original | HyFormer, 0.900932 | DIEN, 0.021077 |
