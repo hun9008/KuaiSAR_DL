@@ -1,0 +1,49 @@
+[ASSIGNMENT] click: 1 runs
+[1/1] RUN dcnv2__click__original__seed42
+[START] model=dcnv2 task=click regime=original device=cuda:0 train_batch_size=4096
+[VALID epoch=1/10 step=500 global_step=500] model=dcnv2 task=click regime=original train_loss=0.605257 valid_auc=0.7289510557008694 valid_logloss=0.6083045601844788
+[VALID epoch=1/10 step=1000 global_step=1000] model=dcnv2 task=click regime=original train_loss=0.598099 valid_auc=0.7354286864466988 valid_logloss=0.6014478802680969
+[VALID epoch=1/10 step=1500 global_step=1500] model=dcnv2 task=click regime=original train_loss=0.594435 valid_auc=0.7393467291388895 valid_logloss=0.5982526540756226
+[VALID epoch=1/10 step=2000 global_step=2000] model=dcnv2 task=click regime=original train_loss=0.591809 valid_auc=0.740761483872672 valid_logloss=0.5973473191261292
+[VALID epoch=1/10 step=2500 global_step=2500] model=dcnv2 task=click regime=original train_loss=0.590150 valid_auc=0.7426914238121871 valid_logloss=0.5958630442619324
+[VALID epoch=1/10 step=2854 global_step=2854] model=dcnv2 task=click regime=original train_loss=0.589029 valid_auc=0.7430044803334985 valid_logloss=0.5964623689651489
+[VALID epoch=2/10 step=146 global_step=3000] model=dcnv2 task=click regime=original train_loss=0.479406 valid_auc=0.7254056948477462 valid_logloss=0.6164528131484985
+[VALID epoch=2/10 step=646 global_step=3500] model=dcnv2 task=click regime=original train_loss=0.505928 valid_auc=0.7102777106654332 valid_logloss=0.644960343837738
+[VALID epoch=2/10 step=1146 global_step=4000] model=dcnv2 task=click regime=original train_loss=0.489867 valid_auc=0.7227844009269029 valid_logloss=0.6229894161224365
+[VALID epoch=2/10 step=1646 global_step=4500] model=dcnv2 task=click regime=original train_loss=0.477704 valid_auc=0.7057426664332233 valid_logloss=0.6470771431922913
+[VALID epoch=2/10 step=2146 global_step=5000] model=dcnv2 task=click regime=original train_loss=0.471036 valid_auc=0.724310413146658 valid_logloss=0.6232396364212036
+[VALID epoch=2/10 step=2646 global_step=5500] model=dcnv2 task=click regime=original train_loss=0.473491 valid_auc=0.7248396897949549 valid_logloss=0.6215073466300964
+[VALID epoch=2/10 step=2854 global_step=5708] model=dcnv2 task=click regime=original train_loss=0.474744 valid_auc=0.7299812971064394 valid_logloss=0.6165866851806641
+[VALID epoch=3/10 step=292 global_step=6000] model=dcnv2 task=click regime=original train_loss=0.368470 valid_auc=0.6902700237972562 valid_logloss=0.6838639378547668
+[VALID epoch=3/10 step=792 global_step=6500] model=dcnv2 task=click regime=original train_loss=0.399614 valid_auc=0.7130237597208189 valid_logloss=0.6414036154747009
+[VALID epoch=3/10 step=1292 global_step=7000] model=dcnv2 task=click regime=original train_loss=0.405019 valid_auc=0.7002544925849385 valid_logloss=0.6649229526519775
+[VALID epoch=3/10 step=1792 global_step=7500] model=dcnv2 task=click regime=original train_loss=0.410255 valid_auc=0.702355217720165 valid_logloss=0.6768835783004761
+[VALID epoch=3/10 step=2292 global_step=8000] model=dcnv2 task=click regime=original train_loss=0.406785 valid_auc=0.6952992572552477 valid_logloss=0.6826262474060059
+[VALID epoch=3/10 step=2792 global_step=8500] model=dcnv2 task=click regime=original train_loss=0.406365 valid_auc=0.6775454139729773 valid_logloss=0.7443890571594238
+[VALID epoch=3/10 step=2854 global_step=8562] model=dcnv2 task=click regime=original train_loss=0.405491 valid_auc=0.6834536561220145 valid_logloss=0.7063659429550171
+[VALID epoch=4/10 step=438 global_step=9000] model=dcnv2 task=click regime=original train_loss=0.206094 valid_auc=0.6738839408348114 valid_logloss=0.802700936794281
+[VALID epoch=4/10 step=938 global_step=9500] model=dcnv2 task=click regime=original train_loss=0.252407 valid_auc=0.6676702364055869 valid_logloss=0.8086878061294556
+[VALID epoch=4/10 step=1438 global_step=10000] model=dcnv2 task=click regime=original train_loss=0.253167 valid_auc=0.6800846091055919 valid_logloss=0.7524480223655701
+[VALID epoch=4/10 step=1938 global_step=10500] model=dcnv2 task=click regime=original train_loss=0.267620 valid_auc=0.6889355696409435 valid_logloss=0.7345897555351257
+[VALID epoch=4/10 step=2438 global_step=11000] model=dcnv2 task=click regime=original train_loss=0.276904 valid_auc=0.6878378721573941 valid_logloss=0.7395807504653931
+[VALID epoch=4/10 step=2853 global_step=11415] model=dcnv2 task=click regime=original train_loss=0.274014 valid_auc=0.6957893166748649 valid_logloss=0.718356728553772
+[DONE] model=dcnv2 task=click regime=original test_auc=0.7330220395166068 test_logloss=0.6045860052108765 elapsed_seconds=332.641
+[
+  {
+    "run_name": "dcnv2__click__original__seed42",
+    "model": "dcnv2",
+    "task": "click",
+    "regime": "original",
+    "seed": 42,
+    "best_valid_auc": 0.7430044803334985,
+    "best_epoch": 1,
+    "best_epoch_step": 2854,
+    "best_step": 2854,
+    "test_rows": 1460572,
+    "test_auc": 0.7330220395166068,
+    "test_logloss": 0.6045860052108765,
+    "epochs_ran": 4,
+    "validation_checks": 26,
+    "elapsed_seconds": 332.641
+  }
+]

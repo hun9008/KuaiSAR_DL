@@ -1,0 +1,364 @@
+nohup: ignoring input
+[ASSIGNMENT] click: 18 runs
+[1/18] RUN wide_deep__click__original__seed42
+[START] model=wide_deep task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=wide_deep task=click regime=original train_loss=0.595434 valid_auc=0.7407528944075442 valid_logloss=0.5983268618583679
+[EPOCH 2/10] model=wide_deep task=click regime=original train_loss=0.486484 valid_auc=0.7295169522669291 valid_logloss=0.6133446097373962
+[EPOCH 3/10] model=wide_deep task=click regime=original train_loss=0.440056 valid_auc=0.6877909895929191 valid_logloss=0.6815990805625916
+[EPOCH 4/10] model=wide_deep task=click regime=original train_loss=0.361965 valid_auc=0.7112453372453345 valid_logloss=0.6581792831420898
+[DONE] model=wide_deep task=click regime=original test_auc=0.7305499608484309 test_logloss=0.6074629426002502 elapsed_seconds=202.848
+[2/18] RUN wide_deep__click__original__seed43
+[START] model=wide_deep task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=wide_deep task=click regime=original train_loss=0.594614 valid_auc=0.7425130780704516 valid_logloss=0.5978866219520569
+[EPOCH 2/10] model=wide_deep task=click regime=original train_loss=0.487867 valid_auc=0.7125399286581393 valid_logloss=0.6470674276351929
+[EPOCH 3/10] model=wide_deep task=click regime=original train_loss=0.436044 valid_auc=0.7206980955267693 valid_logloss=0.6262329816818237
+[EPOCH 4/10] model=wide_deep task=click regime=original train_loss=0.356205 valid_auc=0.6851154954625799 valid_logloss=0.8075669407844543
+[DONE] model=wide_deep task=click regime=original test_auc=0.7315475511750336 test_logloss=0.6065201759338379 elapsed_seconds=201.703
+[3/18] RUN wide_deep__click__original__seed44
+[START] model=wide_deep task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=wide_deep task=click regime=original train_loss=0.595488 valid_auc=0.7437916953856489 valid_logloss=0.5951172709465027
+[EPOCH 2/10] model=wide_deep task=click regime=original train_loss=0.488425 valid_auc=0.7300113925020548 valid_logloss=0.6124597191810608
+[EPOCH 3/10] model=wide_deep task=click regime=original train_loss=0.441591 valid_auc=0.6693316412415844 valid_logloss=0.7627959847450256
+[EPOCH 4/10] model=wide_deep task=click regime=original train_loss=0.358082 valid_auc=0.700485618195512 valid_logloss=0.6732429265975952
+[DONE] model=wide_deep task=click regime=original test_auc=0.7324404030097864 test_logloss=0.6060383319854736 elapsed_seconds=206.444
+[4/18] RUN deepfm__click__original__seed42
+[START] model=deepfm task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=deepfm task=click regime=original train_loss=0.592177 valid_auc=0.7404748077316996 valid_logloss=0.5980847477912903
+[EPOCH 2/10] model=deepfm task=click regime=original train_loss=0.410269 valid_auc=0.7170019008919459 valid_logloss=0.6291930079460144
+[EPOCH 3/10] model=deepfm task=click regime=original train_loss=0.289721 valid_auc=0.6930360007846641 valid_logloss=0.8278477191925049
+[EPOCH 4/10] model=deepfm task=click regime=original train_loss=0.225705 valid_auc=0.6925060533154788 valid_logloss=0.8426543474197388
+[DONE] model=deepfm task=click regime=original test_auc=0.7307451555592315 test_logloss=0.6067173480987549 elapsed_seconds=196.721
+[5/18] RUN deepfm__click__original__seed43
+[START] model=deepfm task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=deepfm task=click regime=original train_loss=0.592971 valid_auc=0.7416815711209169 valid_logloss=0.5985510349273682
+[EPOCH 2/10] model=deepfm task=click regime=original train_loss=0.414076 valid_auc=0.7050906778772428 valid_logloss=0.6687623858451843
+[EPOCH 3/10] model=deepfm task=click regime=original train_loss=0.288082 valid_auc=0.6984652202909818 valid_logloss=0.6977987885475159
+[EPOCH 4/10] model=deepfm task=click regime=original train_loss=0.222785 valid_auc=0.6840832534156058 valid_logloss=0.9856299161911011
+[DONE] model=deepfm task=click regime=original test_auc=0.7309726132951222 test_logloss=0.6071641445159912 elapsed_seconds=199.525
+[6/18] RUN deepfm__click__original__seed44
+[START] model=deepfm task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=deepfm task=click regime=original train_loss=0.592044 valid_auc=0.7418939030960261 valid_logloss=0.5965462327003479
+[EPOCH 2/10] model=deepfm task=click regime=original train_loss=0.415151 valid_auc=0.7037513489997678 valid_logloss=0.6583647131919861
+[EPOCH 3/10] model=deepfm task=click regime=original train_loss=0.288882 valid_auc=0.7065498373821134 valid_logloss=0.8787006139755249
+[EPOCH 4/10] model=deepfm task=click regime=original train_loss=0.224758 valid_auc=0.6898782534323938 valid_logloss=0.8411033749580383
+[DONE] model=deepfm task=click regime=original test_auc=0.7316695661364326 test_logloss=0.6055374145507812 elapsed_seconds=213.942
+[7/18] RUN dcnv2__click__original__seed42
+[START] model=dcnv2 task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=dcnv2 task=click regime=original train_loss=0.589032 valid_auc=0.7429974816625624 valid_logloss=0.5964562892913818
+[EPOCH 2/10] model=dcnv2 task=click regime=original train_loss=0.474667 valid_auc=0.729485667622602 valid_logloss=0.6163191795349121
+[EPOCH 3/10] model=dcnv2 task=click regime=original train_loss=0.401389 valid_auc=0.6836383028690582 valid_logloss=0.7093832492828369
+[EPOCH 4/10] model=dcnv2 task=click regime=original train_loss=0.267722 valid_auc=0.6964021378951721 valid_logloss=0.7209904789924622
+[DONE] model=dcnv2 task=click regime=original test_auc=0.7330091875366751 test_logloss=0.6046360731124878 elapsed_seconds=240.893
+[8/18] RUN dcnv2__click__original__seed43
+[START] model=dcnv2 task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=dcnv2 task=click regime=original train_loss=0.589404 valid_auc=0.74411631641792 valid_logloss=0.5959276556968689
+[EPOCH 2/10] model=dcnv2 task=click regime=original train_loss=0.476305 valid_auc=0.7100340941135899 valid_logloss=0.6509445309638977
+[EPOCH 3/10] model=dcnv2 task=click regime=original train_loss=0.406820 valid_auc=0.7098508036403253 valid_logloss=0.649219274520874
+[EPOCH 4/10] model=dcnv2 task=click regime=original train_loss=0.272234 valid_auc=0.6662542077901112 valid_logloss=0.8389714956283569
+[DONE] model=dcnv2 task=click regime=original test_auc=0.732894965805729 test_logloss=0.6053694486618042 elapsed_seconds=161.813
+[9/18] RUN dcnv2__click__original__seed44
+[START] model=dcnv2 task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=dcnv2 task=click regime=original train_loss=0.589278 valid_auc=0.7438725796003296 valid_logloss=0.5947775840759277
+[EPOCH 2/10] model=dcnv2 task=click regime=original train_loss=0.476452 valid_auc=0.729355120813686 valid_logloss=0.6151472926139832
+[EPOCH 3/10] model=dcnv2 task=click regime=original train_loss=0.389464 valid_auc=0.6629817898556539 valid_logloss=0.7509444952011108
+[EPOCH 4/10] model=dcnv2 task=click regime=original train_loss=0.258192 valid_auc=0.6839923029972471 valid_logloss=0.7569845914840698
+[DONE] model=dcnv2 task=click regime=original test_auc=0.7332263789563267 test_logloss=0.6042983531951904 elapsed_seconds=160.81
+[10/18] RUN din__click__original__seed42
+[START] model=din task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=din task=click regime=original train_loss=0.577898 valid_auc=0.7550506748010407 valid_logloss=0.5852152705192566
+[EPOCH 2/10] model=din task=click regime=original train_loss=0.453192 valid_auc=0.7312445669419254 valid_logloss=0.6080235838890076
+[EPOCH 3/10] model=din task=click regime=original train_loss=0.286860 valid_auc=0.6723388089814704 valid_logloss=0.7430258393287659
+[EPOCH 4/10] model=din task=click regime=original train_loss=0.157370 valid_auc=0.6524606442483201 valid_logloss=0.829157829284668
+[DONE] model=din task=click regime=original test_auc=0.7471072148950225 test_logloss=0.5928382873535156 elapsed_seconds=1332.013
+[11/18] RUN din__click__original__seed43
+[START] model=din task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=din task=click regime=original train_loss=0.577691 valid_auc=0.7566715857450267 valid_logloss=0.5845226645469666
+[EPOCH 2/10] model=din task=click regime=original train_loss=0.449022 valid_auc=0.7104123773931628 valid_logloss=0.6487374901771545
+[EPOCH 3/10] model=din task=click regime=original train_loss=0.280855 valid_auc=0.6728720862066048 valid_logloss=0.6844691038131714
+[EPOCH 4/10] model=din task=click regime=original train_loss=0.151427 valid_auc=0.6358734613956991 valid_logloss=1.0617750883102417
+[DONE] model=din task=click regime=original test_auc=0.748201584223578 test_logloss=0.5925188064575195 elapsed_seconds=1524.36
+[12/18] RUN din__click__original__seed44
+[START] model=din task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=din task=click regime=original train_loss=0.577601 valid_auc=0.7549614041686636 valid_logloss=0.5853254795074463
+[EPOCH 2/10] model=din task=click regime=original train_loss=0.452000 valid_auc=0.7263233328249635 valid_logloss=0.6115591526031494
+[EPOCH 3/10] model=din task=click regime=original train_loss=0.280137 valid_auc=0.6461493143311882 valid_logloss=0.7879651784896851
+[EPOCH 4/10] model=din task=click regime=original train_loss=0.152941 valid_auc=0.625997018395738 valid_logloss=0.907174825668335
+[DONE] model=din task=click regime=original test_auc=0.7456489908252333 test_logloss=0.5946770906448364 elapsed_seconds=1497.853
+[13/18] RUN dien__click__original__seed42
+[START] model=dien task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=dien task=click regime=original train_loss=0.641543 valid_auc=0.7582356290155365 valid_logloss=0.5834901332855225
+[EPOCH 2/10] model=dien task=click regime=original train_loss=0.455683 valid_auc=0.7341039914585891 valid_logloss=0.6044086217880249
+[EPOCH 3/10] model=dien task=click regime=original train_loss=0.258375 valid_auc=0.6938356328520187 valid_logloss=0.7220781445503235
+[EPOCH 4/10] model=dien task=click regime=original train_loss=0.124887 valid_auc=0.6874098299729785 valid_logloss=0.8397610783576965
+[DONE] model=dien task=click regime=original test_auc=0.7493958038141494 test_logloss=0.5927540063858032 elapsed_seconds=10515.851
+[14/18] RUN dien__click__original__seed43
+[START] model=dien task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=dien task=click regime=original train_loss=0.636133 valid_auc=0.7615068463522334 valid_logloss=0.5792427062988281
+[EPOCH 2/10] model=dien task=click regime=original train_loss=0.445429 valid_auc=0.7215506574423947 valid_logloss=0.6299130320549011
+[EPOCH 3/10] model=dien task=click regime=original train_loss=0.253013 valid_auc=0.7005833868706965 valid_logloss=0.6762537360191345
+[EPOCH 4/10] model=dien task=click regime=original train_loss=0.121566 valid_auc=0.6877239481359061 valid_logloss=1.000555396080017
+[DONE] model=dien task=click regime=original test_auc=0.7529252216458264 test_logloss=0.5874615907669067 elapsed_seconds=10523.905
+[15/18] RUN dien__click__original__seed44
+[START] model=dien task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=dien task=click regime=original train_loss=0.649241 valid_auc=0.761183343044975 valid_logloss=0.5796740651130676
+[EPOCH 2/10] model=dien task=click regime=original train_loss=0.454213 valid_auc=0.7301479033943808 valid_logloss=0.6203717589378357
+[EPOCH 3/10] model=dien task=click regime=original train_loss=0.261173 valid_auc=0.6797487942835655 valid_logloss=0.7649306654930115
+[EPOCH 4/10] model=dien task=click regime=original train_loss=0.128625 valid_auc=0.6757313177659664 valid_logloss=0.9000048041343689
+[DONE] model=dien task=click regime=original test_auc=0.7521956686318002 test_logloss=0.5878644585609436 elapsed_seconds=10703.495
+[16/18] RUN hyformer__click__original__seed42
+[START] model=hyformer task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=hyformer task=click regime=original train_loss=0.577782 valid_auc=0.7633571445130044 valid_logloss=0.5800722241401672
+[EPOCH 2/10] model=hyformer task=click regime=original train_loss=0.450439 valid_auc=0.7373682671559256 valid_logloss=0.6042300462722778
+[EPOCH 3/10] model=hyformer task=click regime=original train_loss=0.379864 valid_auc=0.6671859481580784 valid_logloss=0.7462188005447388
+[EPOCH 4/10] model=hyformer task=click regime=original train_loss=0.283666 valid_auc=0.665597325084681 valid_logloss=0.8154433369636536
+[DONE] model=hyformer task=click regime=original test_auc=0.7553650720822754 test_logloss=0.5873429179191589 elapsed_seconds=2058.939
+[17/18] RUN hyformer__click__original__seed43
+[START] model=hyformer task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=hyformer task=click regime=original train_loss=0.577983 valid_auc=0.7631768563123991 valid_logloss=0.5783303380012512
+[EPOCH 2/10] model=hyformer task=click regime=original train_loss=0.449611 valid_auc=0.7130216831255594 valid_logloss=0.6317919492721558
+[EPOCH 3/10] model=hyformer task=click regime=original train_loss=0.388923 valid_auc=0.7089279162693685 valid_logloss=0.6438215970993042
+[EPOCH 4/10] model=hyformer task=click regime=original train_loss=0.292782 valid_auc=0.6014771793062441 valid_logloss=0.9505107998847961
+[DONE] model=hyformer task=click regime=original test_auc=0.7559992258275503 test_logloss=0.5851336121559143 elapsed_seconds=2057.762
+[18/18] RUN hyformer__click__original__seed44
+[START] model=hyformer task=click regime=original device=cuda:0 train_batch_size=4096
+[EPOCH 1/10] model=hyformer task=click regime=original train_loss=0.578468 valid_auc=0.764118471421298 valid_logloss=0.5774039030075073
+[EPOCH 2/10] model=hyformer task=click regime=original train_loss=0.443987 valid_auc=0.73463435326992 valid_logloss=0.6050006747245789
+[EPOCH 3/10] model=hyformer task=click regime=original train_loss=0.386513 valid_auc=0.6887663448150732 valid_logloss=0.686409056186676
+[EPOCH 4/10] model=hyformer task=click regime=original train_loss=0.287480 valid_auc=0.642429858904749 valid_logloss=0.7677702903747559
+[DONE] model=hyformer task=click regime=original test_auc=0.7551881067757602 test_logloss=0.5855928659439087 elapsed_seconds=2071.234
+[
+  {
+    "run_name": "wide_deep__click__original__seed42",
+    "model": "wide_deep",
+    "task": "click",
+    "regime": "original",
+    "seed": 42,
+    "best_valid_auc": 0.7407528944075442,
+    "test_rows": 1460572,
+    "test_auc": 0.7305499608484309,
+    "test_logloss": 0.6074629426002502,
+    "epochs_ran": 4,
+    "elapsed_seconds": 202.848
+  },
+  {
+    "run_name": "wide_deep__click__original__seed43",
+    "model": "wide_deep",
+    "task": "click",
+    "regime": "original",
+    "seed": 43,
+    "best_valid_auc": 0.7425130780704516,
+    "test_rows": 1460572,
+    "test_auc": 0.7315475511750336,
+    "test_logloss": 0.6065201759338379,
+    "epochs_ran": 4,
+    "elapsed_seconds": 201.703
+  },
+  {
+    "run_name": "wide_deep__click__original__seed44",
+    "model": "wide_deep",
+    "task": "click",
+    "regime": "original",
+    "seed": 44,
+    "best_valid_auc": 0.7437916953856489,
+    "test_rows": 1460572,
+    "test_auc": 0.7324404030097864,
+    "test_logloss": 0.6060383319854736,
+    "epochs_ran": 4,
+    "elapsed_seconds": 206.444
+  },
+  {
+    "run_name": "deepfm__click__original__seed42",
+    "model": "deepfm",
+    "task": "click",
+    "regime": "original",
+    "seed": 42,
+    "best_valid_auc": 0.7404748077316996,
+    "test_rows": 1460572,
+    "test_auc": 0.7307451555592315,
+    "test_logloss": 0.6067173480987549,
+    "epochs_ran": 4,
+    "elapsed_seconds": 196.721
+  },
+  {
+    "run_name": "deepfm__click__original__seed43",
+    "model": "deepfm",
+    "task": "click",
+    "regime": "original",
+    "seed": 43,
+    "best_valid_auc": 0.7416815711209169,
+    "test_rows": 1460572,
+    "test_auc": 0.7309726132951222,
+    "test_logloss": 0.6071641445159912,
+    "epochs_ran": 4,
+    "elapsed_seconds": 199.525
+  },
+  {
+    "run_name": "deepfm__click__original__seed44",
+    "model": "deepfm",
+    "task": "click",
+    "regime": "original",
+    "seed": 44,
+    "best_valid_auc": 0.7418939030960261,
+    "test_rows": 1460572,
+    "test_auc": 0.7316695661364326,
+    "test_logloss": 0.6055374145507812,
+    "epochs_ran": 4,
+    "elapsed_seconds": 213.942
+  },
+  {
+    "run_name": "dcnv2__click__original__seed42",
+    "model": "dcnv2",
+    "task": "click",
+    "regime": "original",
+    "seed": 42,
+    "best_valid_auc": 0.7429974816625624,
+    "test_rows": 1460572,
+    "test_auc": 0.7330091875366751,
+    "test_logloss": 0.6046360731124878,
+    "epochs_ran": 4,
+    "elapsed_seconds": 240.893
+  },
+  {
+    "run_name": "dcnv2__click__original__seed43",
+    "model": "dcnv2",
+    "task": "click",
+    "regime": "original",
+    "seed": 43,
+    "best_valid_auc": 0.74411631641792,
+    "test_rows": 1460572,
+    "test_auc": 0.732894965805729,
+    "test_logloss": 0.6053694486618042,
+    "epochs_ran": 4,
+    "elapsed_seconds": 161.813
+  },
+  {
+    "run_name": "dcnv2__click__original__seed44",
+    "model": "dcnv2",
+    "task": "click",
+    "regime": "original",
+    "seed": 44,
+    "best_valid_auc": 0.7438725796003296,
+    "test_rows": 1460572,
+    "test_auc": 0.7332263789563267,
+    "test_logloss": 0.6042983531951904,
+    "epochs_ran": 4,
+    "elapsed_seconds": 160.81
+  },
+  {
+    "run_name": "din__click__original__seed42",
+    "model": "din",
+    "task": "click",
+    "regime": "original",
+    "seed": 42,
+    "best_valid_auc": 0.7550506748010407,
+    "test_rows": 1460572,
+    "test_auc": 0.7471072148950225,
+    "test_logloss": 0.5928382873535156,
+    "epochs_ran": 4,
+    "elapsed_seconds": 1332.013
+  },
+  {
+    "run_name": "din__click__original__seed43",
+    "model": "din",
+    "task": "click",
+    "regime": "original",
+    "seed": 43,
+    "best_valid_auc": 0.7566715857450267,
+    "test_rows": 1460572,
+    "test_auc": 0.748201584223578,
+    "test_logloss": 0.5925188064575195,
+    "epochs_ran": 4,
+    "elapsed_seconds": 1524.36
+  },
+  {
+    "run_name": "din__click__original__seed44",
+    "model": "din",
+    "task": "click",
+    "regime": "original",
+    "seed": 44,
+    "best_valid_auc": 0.7549614041686636,
+    "test_rows": 1460572,
+    "test_auc": 0.7456489908252333,
+    "test_logloss": 0.5946770906448364,
+    "epochs_ran": 4,
+    "elapsed_seconds": 1497.853
+  },
+  {
+    "run_name": "dien__click__original__seed42",
+    "model": "dien",
+    "task": "click",
+    "regime": "original",
+    "seed": 42,
+    "best_valid_auc": 0.7582356290155365,
+    "test_rows": 1460572,
+    "test_auc": 0.7493958038141494,
+    "test_logloss": 0.5927540063858032,
+    "epochs_ran": 4,
+    "elapsed_seconds": 10515.851
+  },
+  {
+    "run_name": "dien__click__original__seed43",
+    "model": "dien",
+    "task": "click",
+    "regime": "original",
+    "seed": 43,
+    "best_valid_auc": 0.7615068463522334,
+    "test_rows": 1460572,
+    "test_auc": 0.7529252216458264,
+    "test_logloss": 0.5874615907669067,
+    "epochs_ran": 4,
+    "elapsed_seconds": 10523.905
+  },
+  {
+    "run_name": "dien__click__original__seed44",
+    "model": "dien",
+    "task": "click",
+    "regime": "original",
+    "seed": 44,
+    "best_valid_auc": 0.761183343044975,
+    "test_rows": 1460572,
+    "test_auc": 0.7521956686318002,
+    "test_logloss": 0.5878644585609436,
+    "epochs_ran": 4,
+    "elapsed_seconds": 10703.495
+  },
+  {
+    "run_name": "hyformer__click__original__seed42",
+    "model": "hyformer",
+    "task": "click",
+    "regime": "original",
+    "seed": 42,
+    "best_valid_auc": 0.7633571445130044,
+    "test_rows": 1460572,
+    "test_auc": 0.7553650720822754,
+    "test_logloss": 0.5873429179191589,
+    "epochs_ran": 4,
+    "elapsed_seconds": 2058.939
+  },
+  {
+    "run_name": "hyformer__click__original__seed43",
+    "model": "hyformer",
+    "task": "click",
+    "regime": "original",
+    "seed": 43,
+    "best_valid_auc": 0.7631768563123991,
+    "test_rows": 1460572,
+    "test_auc": 0.7559992258275503,
+    "test_logloss": 0.5851336121559143,
+    "epochs_ran": 4,
+    "elapsed_seconds": 2057.762
+  },
+  {
+    "run_name": "hyformer__click__original__seed44",
+    "model": "hyformer",
+    "task": "click",
+    "regime": "original",
+    "seed": 44,
+    "best_valid_auc": 0.764118471421298,
+    "test_rows": 1460572,
+    "test_auc": 0.7551881067757602,
+    "test_logloss": 0.5855928659439087,
+    "epochs_ran": 4,
+    "elapsed_seconds": 2071.234
+  }
+]
