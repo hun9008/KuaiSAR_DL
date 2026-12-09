@@ -115,6 +115,23 @@ def evaluate(
     return {"rows": int(y_true.size), "auc": auc, "logloss": float(log_loss(y_true, y_score, labels=[0, 1]))}
 
 
+def _reset_embeddings(model: nn.Module, optimizer: torch.optim.Optimizer) -> int:
+    """MEDA: fresh embedding tables (padding row kept at zero) and fresh Adam moments."""
+    count = 0
+    with torch.no_grad():
+        for module in model.modules():
+            if isinstance(module, nn.Embedding):
+                weight = module.weight
+                if module.padding_idx is not None:
+                    nn.init.xavier_uniform_(weight[1:])
+                    weight[module.padding_idx].zero_()
+                else:
+                    nn.init.xavier_uniform_(weight)
+                optimizer.state.pop(weight, None)
+                count += 1
+    return count
+
+
 def run_experiment(config: ExperimentConfig) -> dict:
     if config.eval_steps is not None and config.eval_steps <= 0:
         raise ValueError("eval_steps must be positive")
@@ -272,6 +289,9 @@ def run_experiment(config: ExperimentConfig) -> dict:
         best_auc_before_epoch = best_auc
         datasets["train"].set_epoch(epoch)
         model.train()
+        if config.reset_embeddings_each_epoch and epoch > 1:
+            reset = _reset_embeddings(model, optimizer)
+            print(f"[MEDA] epoch {epoch}: re-initialized {reset} embedding tables", flush=True)
         total_loss, total_rows = 0.0, 0
         last_eval_step = 0
         step = 0

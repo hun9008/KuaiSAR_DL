@@ -1,0 +1,102 @@
+[
+  {
+    "epoch": 1,
+    "step": 999,
+    "global_step": 999,
+    "train_rows": 4088832,
+    "train_loss": 0.19854277222994093,
+    "valid_rows": 1460576,
+    "valid_auc": 0.8956200305763204,
+    "valid_logloss": 0.11698988080024719
+  },
+  {
+    "epoch": 2,
+    "step": 999,
+    "global_step": 1998,
+    "train_rows": 4088832,
+    "train_loss": 0.19485175289398382,
+    "valid_rows": 1460576,
+    "valid_auc": 0.8967668297600517,
+    "valid_logloss": 0.11526338756084442
+  },
+  {
+    "epoch": 3,
+    "step": 999,
+    "global_step": 2997,
+    "train_rows": 4088832,
+    "train_loss": 0.19393097283411934,
+    "valid_rows": 1460576,
+    "valid_auc": 0.8969323784208599,
+    "valid_logloss": 0.11517175287008286
+  },
+  {
+    "epoch": 4,
+    "step": 999,
+    "global_step": 3996,
+    "train_rows": 4088832,
+    "train_loss": 0.1932329738691296,
+    "valid_rows": 1460576,
+    "valid_auc": 0.8977502287928574,
+    "valid_logloss": 0.11510705202817917
+  },
+  {
+    "epoch": 5,
+    "step": 999,
+    "global_step": 4995,
+    "train_rows": 4088832,
+    "train_loss": 0.19326209543973036,
+    "valid_rows": 1460576,
+    "valid_auc": 0.8972050665888404,
+    "valid_logloss": 0.11380913108587265
+  },
+  {
+    "epoch": 6,
+    "step": 999,
+    "global_step": 5994,
+    "train_rows": 4088832,
+    "train_loss": 0.19273958880442174,
+    "valid_rows": 1460576,
+    "valid_auc": 0.8982770315012619,
+    "valid_logloss": 0.11451269686222076
+  },
+  {
+    "epoch": 7,
+    "step": 999,
+    "global_step": 6993,
+    "train_rows": 4088832,
+    "train_loss": 0.1927305006164607,
+    "valid_rows": 1460576,
+    "valid_auc": 0.8975645739513483,
+    "valid_logloss": 0.11339503526687622
+  },
+  {
+    "epoch": 8,
+    "step": 999,
+    "global_step": 7992,
+    "train_rows": 4088832,
+    "train_loss": 0.19265834205766877,
+    "valid_rows": 1460576,
+    "valid_auc": 0.8986616381124828,
+    "valid_logloss": 0.11498038470745087
+  },
+  {
+    "epoch": 9,
+    "step": 999,
+    "global_step": 8991,
+    "train_rows": 4088832,
+    "train_loss": 0.19246820794083055,
+    "valid_rows": 1460576,
+    "valid_auc": 0.8972307149223304,
+    "valid_logloss": 0.1149480789899826
+  },
+  {
+    "epoch": 10,
+    "step": 999,
+    "global_step": 9990,
+    "train_rows": 4088832,
+    "train_loss": 0.19185622251701498,
+    "valid_rows": 1460576,
+    "valid_auc": 0.8979981338693164,
+    "valid_logloss": 0.11374194175004959
+  }
+]

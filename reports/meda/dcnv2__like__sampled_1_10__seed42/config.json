@@ -1,0 +1,28 @@
+{
+  "model": "dcnv2",
+  "task": "like",
+  "regime": "sampled_1_10",
+  "data_dir": "data/processed_shuf",
+  "output_dir": "runs_meda/dcnv2",
+  "seed": 42,
+  "batch_size": 4096,
+  "epochs": 10,
+  "patience": 10,
+  "learning_rate": 0.001,
+  "weight_decay": 1e-06,
+  "embedding_dim": 32,
+  "hidden_dims": [
+    256,
+    128
+  ],
+  "rec_history_length": 50,
+  "search_history_length": 10,
+  "num_time_buckets": 65,
+  "dien_auxiliary_loss_weight": 1.0,
+  "wide_cross_bucket_size": 1000003,
+  "num_workers": 2,
+  "device": "cuda:0",
+  "max_train_steps": null,
+  "eval_steps": null,
+  "reset_embeddings_each_epoch": true
+}

@@ -1,0 +1,17 @@
+{
+  "run_name": "dcnv2__like__sampled_1_10__seed42",
+  "model": "dcnv2",
+  "task": "like",
+  "regime": "sampled_1_10",
+  "seed": 42,
+  "best_valid_auc": 0.8986616381124828,
+  "best_epoch": 8,
+  "best_epoch_step": 999,
+  "best_step": 7992,
+  "test_rows": 1460572,
+  "test_auc": 0.8967132536642124,
+  "test_logloss": 0.1195446029305458,
+  "epochs_ran": 10,
+  "validation_checks": 10,
+  "elapsed_seconds": 154.247
+}

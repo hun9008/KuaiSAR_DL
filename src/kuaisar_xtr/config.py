@@ -30,6 +30,9 @@ class ExperimentConfig:
     device: str = "auto"
     max_train_steps: int | None = None
     eval_steps: int | None = None
+    # MEDA (arXiv 2407.01607): re-initialize every embedding table and its
+    # optimizer state at the start of each epoch after the first.
+    reset_embeddings_each_epoch: bool = False
 
     @classmethod
     def from_json(cls, path: str | Path) -> "ExperimentConfig":
